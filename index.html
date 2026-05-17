@@ -1,0 +1,3093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>N.L.T | National League Tunisia</title>
+    <!-- Tailwind CSS for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght=400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #0b0c10;
+            overflow-x: hidden;
+        }
+        .glow-effect {
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.2);
+        }
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .content-layer {
+            position: relative;
+            z-index: 10;
+        }
+        .page-view {
+            display: none;
+        }
+        .page-view.active {
+            display: block;
+            animation: fadeInPage 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        /* Apply transition to internal dashboard/login panes as well */
+        #pane-player-login:not(.hidden),
+        #pane-staff-login:not(.hidden),
+        #admin-user-management:not(.hidden),
+        #admin-video-management:not(.hidden),
+        #admin-activity-pane:not(.hidden),
+        #admin-event-management:not(.hidden) {
+            animation: fadeInPage 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        @keyframes fadeInPage {
+            from { 
+                opacity: 0; 
+                transform: translateY(15px);
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0);
+            }
+        }
+        /* Hide scrollbar for Chrome, Safari and Opera */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        /* Hide scrollbar for IE, Edge and Firefox */
+        .no-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+        /* Toast Notification Styles */
+        #toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 9999;
+        }
+        .toast {
+            animation: slideIn 0.3s ease-out forwards;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        /* Chat Animations */
+        @keyframes specialPulse {
+            0% { box-shadow: 0 0 5px rgba(239, 68, 68, 0.5), inset 0 0 5px rgba(239, 68, 68, 0.1); }
+            50% { box-shadow: 0 0 25px rgba(239, 68, 68, 0.8), inset 0 0 12px rgba(239, 68, 68, 0.3); border-color: rgba(239, 68, 68, 0.6); }
+            100% { box-shadow: 0 0 5px rgba(239, 68, 68, 0.5), inset 0 0 5px rgba(239, 68, 68, 0.1); }
+        }
+        @keyframes specialEntrance {
+            from { transform: scale(0.96) translateY(12px); opacity: 0; filter: blur(8px); }
+            to { transform: scale(1) translateY(0); opacity: 1; filter: blur(0); }
+        }
+        .special-chat-msg {
+            border: 1px solid rgba(239, 68, 68, 0.3) !important;
+            background: rgba(239, 68, 68, 0.05) !important;
+            /* Executes entrance animation then initiates the infinite pulsing effect */
+            animation: specialEntrance 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards, specialPulse 2s infinite ease-in-out 0.6s;
+        }
+        .special-text {
+            background: linear-gradient(to right, #ff0000, #ff7300, #fffb00, #48ff00, #00ffd5, #002bff, #7a00ff, #ff00c8, #ff0000);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: shine 3s linear infinite;
+        }
+        @keyframes shine { to { background-position: 200% center; } }
+
+        /* Back to Top Button */
+        #back-to-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 100;
+            background: rgba(239, 68, 68, 0.9);
+            color: white;
+            width: 3rem;
+            height: 3rem;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 15px -3px rgba(239, 68, 68, 0.4);
+            transition: all 0.3s ease;
+            opacity: 0;
+            visibility: hidden;
+        }
+        #back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+        #back-to-top:hover {
+            transform: translateY(-5px);
+            background-color: #dc2626;
+        }
+
+        /* Leaderboard Row Animation */
+        @keyframes rowFadeIn {
+            from { opacity: 0; transform: translateX(-15px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .animate-row-fade {
+            opacity: 0;
+            animation: rowFadeIn 0.5s ease-out forwards;
+        }
+
+        /* Multiplier Pulse Animation */
+        @keyframes multiplierPulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .multiplier-badge {
+            animation: multiplierPulse 2s infinite;
+        }
+
+        /* Success Animation for new cards */
+        @keyframes successPop {
+            0% { transform: scale(0.9); opacity: 0; }
+            50% { transform: scale(1.05); border-color: #22c55e; box-shadow: 0 0 30px rgba(34, 197, 94, 0.4); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-success-pop {
+            animation: successPop 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+    </style>
+</head>
+<body class="text-gray-100 antialiased selection:bg-red-600 selection:text-white" onload="initApp()">
+
+    <!-- Moving Background Canvas Particle Script -->
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="content-layer flex flex-col min-h-screen">
+        <!-- Navbar -->
+        <header class="sticky top-0 z-50 bg-[#0f111a]/80 backdrop-blur-md border-b border-gray-800/80">
+            <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+                <a href="javascript:void(0)" onclick="navigateTo('home')" class="text-xl font-extrabold tracking-wider text-white">
+                    <span class="text-red-500">N.L.T</span> | National League Tunisia
+                </a>
+                <div class="hidden md:flex items-center space-x-3">
+                    <button onclick="scrollNav(-100)" class="text-gray-500 hover:text-red-500 transition-colors focus:outline-none">
+                        <i class="fas fa-chevron-left text-xs"></i>
+                    </button>
+                    <nav id="main-nav-scroll" class="flex overflow-x-auto scroll-smooth no-scrollbar space-x-8 text-sm font-semibold tracking-wide whitespace-nowrap max-w-[280px]">
+                        <a href="javascript:void(0)" onclick="navigateTo('home')" class="hover:text-red-500 transition-colors">Home</a>
+                        <a href="javascript:void(0)" onclick="navigateTo('rankings')" class="hover:text-red-500 transition-colors">Rankings</a>
+                        <a href="javascript:void(0)" onclick="navigateTo('hall-of-fame')" class="hover:text-red-500 transition-colors">Hall of Fame</a>
+                        <a href="javascript:void(0)" onclick="navigateTo('games')" class="hover:text-red-500 transition-colors">Games</a>
+                        <a href="javascript:void(0)" onclick="navigateTo('chat')" class="hover:text-red-500 transition-colors">Chat</a>
+                        <a href="javascript:void(0)" onclick="navigateTo('tasks')" class="hover:text-red-500 transition-colors">Tasks</a>
+                        <a href="javascript:void(0)" onclick="navigateTo('shop')" class="hover:text-red-500 transition-colors">Shop</a>
+                        <a href="javascript:void(0)" onclick="navigateTo('community-videos')" class="hover:text-red-500 transition-colors">Videos</a>
+                        <a id="nav-profile-link" href="javascript:void(0)" onclick="navigateTo('profile')" class="hidden hover:text-red-500 transition-colors">Profile</a>
+                        <a href="javascript:void(0)" onclick="navigateTo('team')" class="hover:text-red-500 transition-colors">Management</a>
+                        <a href="javascript:void(0)" onclick="navigateTo('events-page')" class="hover:text-red-500 transition-colors">Events</a>
+                    </nav>
+                    <button onclick="scrollNav(100)" class="text-gray-500 hover:text-red-500 transition-colors focus:outline-none">
+                        <i class="fas fa-chevron-right text-xs"></i>
+                    </button>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div id="auth-nav-zone">
+                        <div id="event-multiplier-nav" class="hidden inline-block mr-2">
+                            <span class="text-[10px] bg-red-600 text-white font-black px-2 py-1 rounded-md multiplier-badge">
+                                <i class="fas fa-bolt mr-1"></i><span id="nav-multiplier-value"></span>X
+                            </span>
+                        </div>
+                        <button onclick="navigateTo('login-page')" class="text-sm font-bold text-gray-400 hover:text-white px-4 py-2 transition-colors">
+                            <i class="fas fa-sign-in-alt mr-2"></i>Login
+                        </button>
+                    </div>
+                    <button onclick="handleJoinDiscord()" class="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-full text-sm font-bold tracking-wide transition-all duration-300 transform hover:scale-105 shadow-lg shadow-red-600/30">
+                        <i class="fab fa-discord mr-2"></i>Join Us
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- ================= MAIN CONTENT VIEWS ================= -->
+        <main class="flex-grow">
+            
+            <!-- VIEW 1: HOME PAGE -->
+            <div id="view-home" class="page-view active">
+                <!-- Hero Section -->
+                <section class="relative min-h-[75vh] flex items-center justify-center overflow-hidden px-6">
+                    <div class="absolute inset-0 z-0 bg-[radial-gradient(circle_at_center,rgba(239,68,68,0.12)_0%,transparent_70%)]"></div>
+                    <div class="relative z-10 max-w-4xl text-center mx-auto">
+                        <div class="flex flex-wrap justify-center gap-3 mb-6">
+                            <span class="bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full inline-block">
+                                The Ultimate Tunisian Gaming Hub
+                            </span>
+                            <div id="hero-current-season" class="hidden">
+                                <span class="bg-gray-800/50 border border-gray-700 text-gray-400 text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full inline-block">
+                                    <i class="fas fa-calendar-alt mr-1"></i> <span id="current-season-name"></span>
+                                </span>
+                            </div>
+                            <div id="hero-multiplier-badge" class="hidden flex flex-col items-center gap-2">
+                                <span class="bg-yellow-500/10 border border-yellow-500/30 text-yellow-500 text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full inline-block multiplier-badge">
+                                    <i class="fas fa-fire mr-1"></i> <span id="multiplier-label"></span>
+                                </span>
+                            <div id="multiplier-countdown" class="text-[10px] text-gray-500 font-mono uppercase tracking-widest">
+                                Boost Ends in: <span id="hero-countdown-timer" class="text-yellow-500 font-bold">--:--:--</span>
+                            </div>
+                            </div>
+                        </div>
+                        <h1 class="text-5xl md:text-7xl font-black tracking-tight mb-6 text-white uppercase">
+                            National League <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-rose-600">Tunisia</span>
+                        </h1>
+                        <p class="text-gray-400 text-lg md:text-xl max-w-2xl mx-auto mb-10 leading-relaxed">
+                            Welcome to the heart of competitive gaming in Tunisia. Connect, compete, climb the ranks, and claim your spot among the finest players in the nation.
+                        </p>
+                        <div class="flex flex-col sm:flex-row justify-center items-center gap-4">
+                            <button onclick="handleJoinDiscord()" class="w-full sm:w-auto bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-bold px-8 py-4 rounded-xl shadow-xl shadow-red-600/20 transition-all duration-300 transform hover:-translate-y-1 text-center">
+                                Connect via Discord <i class="fas fa-arrow-right ml-2"></i>
+                            </button>
+                            <button onclick="navigateTo('team')" class="w-full sm:w-auto bg-gray-800/40 hover:bg-gray-800/70 border border-gray-700/80 text-gray-200 font-semibold px-8 py-4 rounded-xl transition-all duration-300 text-center">
+                                View Server Staff
+                            </button>
+                        </div>
+                        <!-- Scroll Down Arrow -->
+                        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce cursor-pointer text-gray-500 hover:text-red-500 transition-colors hidden md:block" onclick="document.getElementById('home-stats').scrollIntoView({behavior: 'smooth'})">
+                            <i class="fas fa-chevron-down text-2xl"></i>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Statistics Section -->
+                <section class="py-24 max-w-7xl mx-auto px-6 border-t border-gray-900">
+                <section id="home-stats" class="py-24 max-w-7xl mx-auto px-6 border-t border-gray-900">
+                    <div class="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
+                        <div class="max-w-xl">
+                            <h2 class="text-3xl font-black uppercase tracking-tight mb-4 text-white">League <span class="text-red-500">Statistics</span></h2>
+                            <p class="text-gray-400 text-sm">Real-time data synchronization with the national leaderboards and performance tracking metrics.</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                        <div class="bg-[#0f111a] border border-gray-800 p-6 rounded-2xl text-center glow-effect">
+                            <div class="text-3xl font-black text-white mb-1" id="stat-players">0</div>
+                            <div class="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Active Players</div>
+                        </div>
+                        <div class="bg-[#0f111a] border border-gray-800 p-6 rounded-2xl text-center">
+                            <div class="text-3xl font-black text-white mb-1" id="stat-matches">0</div>
+                            <div class="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Total Matches</div>
+                        </div>
+                        <div class="bg-[#0f111a] border border-gray-800 p-6 rounded-2xl text-center">
+                            <div class="text-3xl font-black text-white mb-1" id="stat-events">0</div>
+                            <div class="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Live Events</div>
+                        </div>
+                        <div class="bg-[#0f111a] border border-gray-800 p-6 rounded-2xl text-center">
+                            <div class="text-3xl font-black text-white mb-1" id="stat-points">0</div>
+                            <div class="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Points Distributed</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Features Section -->
+                <section class="py-24 max-w-7xl mx-auto px-6 border-t border-gray-900">
+                <section id="home-features" class="py-24 max-w-7xl mx-auto px-6 border-t border-gray-900">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div class="bg-[#0f111a]/90 backdrop-blur-sm border border-gray-800/80 p-8 rounded-2xl hover:border-red-500/40 transition-all duration-300">
+                            <div class="w-12 h-12 bg-red-500/10 rounded-xl flex items-center justify-center mb-6 border border-red-500/20">
+                                <i class="fas fa-trophy text-red-500 text-xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3 text-white">Tournaments & Scrims</h3>
+                            <p class="text-gray-400 text-sm leading-relaxed">Regular local and national events with prize pools, designed to hone your competitive skills.</p>
+                        </div>
+                        <div class="bg-[#0f111a]/90 backdrop-blur-sm border border-gray-800/80 p-8 rounded-2xl hover:border-red-500/40 transition-all duration-300">
+                            <div class="w-12 h-12 bg-red-500/10 rounded-xl flex items-center justify-center mb-6 border border-red-500/20">
+                                <i class="fas fa-users-rays text-red-500 text-xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3 text-white">LFG & Matchmaking</h3>
+                            <p class="text-gray-400 text-sm leading-relaxed">Advanced Looking For Group channels paired with rank-specific roles to find clean teammates instantly.</p>
+                        </div>
+                        <div class="bg-[#0f111a]/90 backdrop-blur-sm border border-gray-800/80 p-8 rounded-2xl hover:border-red-500/40 transition-all duration-300">
+                            <div class="w-12 h-12 bg-red-500/10 rounded-xl flex items-center justify-center mb-6 border border-red-500/20">
+                                <i class="fas fa-shield-halved text-red-500 text-xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3 text-white">Active Management</h3>
+                            <p class="text-gray-400 text-sm leading-relaxed">A strict, fair, and experienced staff team ensuring a completely toxic-free environment 24/7.</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- VIEW 2: SEPARATED STAFF / MANAGEMENT PAGE -->
+            <div id="view-team" class="page-view py-20">
+                <div class="max-w-7xl mx-auto px-6">
+                    <div class="text-center max-w-2xl mx-auto mb-12">
+                        <h2 class="text-3xl md:text-4xl font-extrabold uppercase tracking-tight mb-4">
+                            Server <span class="text-red-500">Management</span>
+                        </h2>
+                        <p class="text-gray-400">Our structured administration hierarchy running the network.</p>
+                    </div>
+
+                    <!-- Category Filters -->
+                    <div class="relative max-w-4xl mx-auto mb-12">
+                        <!-- Left Arrow -->
+                        <button onclick="scrollCategories(-100)" class="absolute left-0 top-1/2 -translate-y-1/2 z-20 bg-[#0f111a] p-2 rounded-full border border-gray-800 text-red-500 hover:scale-110 transition-transform shadow-xl">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+
+                        <!-- Scrollable Container -->
+                        <div id="category-scroll" class="flex overflow-x-auto scroll-smooth no-scrollbar gap-4 px-12 items-center whitespace-nowrap">
+                            <button onclick="filterTeam('founders')" id="btn-founders" class="team-tab-btn px-6 py-3 rounded-xl font-bold border border-gray-800 bg-[#0f111a] text-gray-400 transition-all duration-300">
+                                <i class="fas fa-crown mr-2"></i>Founders
+                            </button>
+                            <button onclick="filterTeam('owners')" id="btn-owners" class="team-tab-btn px-6 py-3 rounded-xl font-bold border border-gray-800 bg-[#0f111a] text-gray-400 transition-all duration-300">
+                                <i class="fas fa-star mr-2"></i>Owners
+                            </button>
+                            <button onclick="filterTeam('developers')" id="btn-developers" class="team-tab-btn px-6 py-3 rounded-xl font-bold border border-gray-800 bg-[#0f111a] text-gray-400 transition-all duration-300">
+                                <i class="fas fa-code mr-2"></i>Developers
+                            </button>
+                            <!-- Added extra categories for demonstration -->
+                            <button onclick="filterTeam('moderators')" id="btn-moderators" class="team-tab-btn px-6 py-3 rounded-xl font-bold border border-gray-800 bg-[#0f111a] text-gray-400 transition-all duration-300">
+                                <i class="fas fa-shield-halved mr-2"></i>Moderators
+                            </button>
+                            <button onclick="filterTeam('supporters')" id="btn-supporters" class="team-tab-btn px-6 py-3 rounded-xl font-bold border border-gray-800 bg-[#0f111a] text-gray-400 transition-all duration-300">
+                                <i class="fas fa-hand-holding-heart mr-2"></i>Supporters
+                            </button>
+                        </div>
+
+                        <!-- Right Arrow -->
+                        <button onclick="scrollCategories(100)" class="absolute right-0 top-1/2 -translate-y-1/2 z-20 bg-[#0f111a] p-2 rounded-full border border-gray-800 text-red-500 hover:scale-110 transition-transform shadow-xl">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+
+                    <!-- Profiles Grid Container -->
+                    <div class="relative max-w-7xl mx-auto group">
+                        <button onclick="scrollTeam(-100)" class="absolute -left-6 top-1/2 -translate-y-1/2 z-20 bg-[#0f111a] p-3 rounded-full border border-gray-800 text-red-500 hover:scale-110 transition-transform shadow-xl opacity-0 group-hover:opacity-100">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <div id="team-grid" class="flex overflow-x-auto scroll-smooth no-scrollbar gap-8 py-4 px-2">
+                        <!-- Founder Card -->
+                        <a href="https://discord.com/users/1182816559035596810" target="_blank" data-role="founders" class="team-card flex-shrink-0 w-80 group bg-[#0f111a]/90 backdrop-blur-sm border border-gray-800 p-6 rounded-2xl flex items-center space-x-4 hover:border-red-500/60 transition-all duration-300">
+                            <div class="w-16 h-16 bg-gradient-to-tr from-red-600 to-rose-600 rounded-xl flex items-center justify-center text-white font-bold"><i class="fas fa-crown text-2xl"></i></div>
+                            <div>
+                                <span class="text-[10px] tracking-widest font-extrabold uppercase bg-red-500/10 text-red-400 border border-red-500/20 px-2 py-0.5 rounded">Founder</span>
+                                <h3 class="text-lg font-bold text-white mt-1">Nyrox</h3>
+                            </div>
+                        </a>
+                        <!-- Owner Card -->
+                        <a href="https://discord.com/users/1433563907145994413" target="_blank" data-role="owners" class="team-card flex-shrink-0 w-80 group bg-[#0f111a]/90 backdrop-blur-sm border border-gray-800 p-6 rounded-2xl flex items-center space-x-4 hover:border-red-500/60 transition-all duration-300">
+                            <div class="w-16 h-16 bg-gray-800 border border-gray-700 rounded-xl flex items-center justify-center text-white"><i class="fas fa-star text-2xl text-yellow-500"></i></div>
+                            <div>
+                                <span class="text-[10px] tracking-widest font-extrabold uppercase bg-gray-800 text-gray-300 border border-gray-700 px-2 py-0.5 rounded">Owner</span>
+                                <h3 class="text-lg font-bold text-white mt-1">Mr_Aziz</h3>
+                            </div>
+                        </a>
+                        <!-- Developer Card -->
+                        <a href="https://discord.com/users/1449486636013584516" target="_blank" data-role="developers" class="team-card flex-shrink-0 w-80 group bg-[#0f111a]/90 backdrop-blur-sm border border-gray-800 p-6 rounded-2xl flex items-center space-x-4 hover:border-red-500/60 transition-all duration-300">
+                            <div class="w-16 h-16 bg-gray-800 border border-gray-700 rounded-xl flex items-center justify-center text-white"><i class="fas fa-code text-2xl text-blue-400"></i></div>
+                            <div>
+                                <span class="text-[10px] tracking-widest font-extrabold uppercase bg-blue-500/10 text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded">Scripter</span>
+                                <h3 class="text-lg font-bold text-white mt-1">Velyx_dev</h3>
+                            </div>
+                        </a>
+                        </div>
+                        <button onclick="scrollTeam(100)" class="absolute -right-6 top-1/2 -translate-y-1/2 z-20 bg-[#0f111a] p-3 rounded-full border border-gray-800 text-red-500 hover:scale-110 transition-transform shadow-xl opacity-0 group-hover:opacity-100">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: RANKINGS / LEADERBOARD -->
+            <div id="view-rankings" class="page-view py-20">
+                <div class="max-w-5xl mx-auto px-6">
+                    <div class="text-center mb-12">
+                        <h2 class="text-3xl md:text-4xl font-extrabold uppercase tracking-tight mb-4">Elite <span class="text-red-500">Leaderboard</span></h2>
+                        <p class="text-gray-400">Track your progress and climb through Bronze, Silver, and Gold tiers.</p>
+                    </div>
+
+                    <!-- Player Search Bar -->
+                    <div class="max-w-md mx-auto mb-10 relative group">
+                        <input type="text" id="ranking-search" oninput="renderRankings()" placeholder="Search for a player..." class="w-full bg-[#0f111a] border border-gray-800 rounded-2xl px-6 py-4 pl-12 text-sm text-white focus:outline-none focus:border-red-500/60 transition-all duration-300 shadow-xl group-hover:border-red-500/30">
+                        <i class="fas fa-search absolute left-5 top-1/2 -translate-y-1/2 text-gray-500 group-hover:text-red-500 transition-colors"></i>
+                    </div>
+
+                    <div class="bg-[#0f111a]/90 backdrop-blur-md border border-gray-800 rounded-2xl overflow-hidden">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-gray-900/50 text-xs uppercase font-bold text-gray-400 border-b border-gray-800">
+                                <tr>
+                                    <th class="px-6 py-4">Rank</th>
+                                    <th class="px-6 py-4">Player</th>
+                                    <th class="px-6 py-4 text-center">Tier</th>
+                                    <th class="px-6 py-4 text-right">League Points</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rankings-table-body" class="divide-y divide-gray-800/50">
+                                <!-- Dynamic Rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: SHOP -->
+            <div id="view-shop" class="page-view py-20">
+                <div class="max-w-6xl mx-auto px-6">
+                    <div class="text-center mb-12">
+                        <h2 class="text-3xl md:text-4xl font-extrabold uppercase tracking-tight mb-4 text-white">Rewards <span class="text-red-500">Center</span></h2>
+                        <p class="text-gray-400">Redeem promotional keys to boost your League Points balance.</p>
+                    </div>
+
+                    <!-- Redeem Code Section -->
+                    <div class="mt-20 max-w-md mx-auto bg-[#0f111a]/60 border border-gray-800 rounded-3xl p-8 text-center backdrop-blur-sm">
+                        <h3 class="text-xl font-bold text-white mb-2">Promotional Rewards</h3>
+                        <p class="text-gray-400 text-xs mb-6 uppercase tracking-widest font-bold">Input Terminal Key</p>
+                        <div class="flex gap-2">
+                            <input type="text" id="redeem-input" placeholder="CODE-NLT-2026" class="flex-grow bg-[#07080c] border border-gray-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-red-500/60 transition-colors uppercase">
+                            <button onclick="handleRedeemCode()" class="bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-3 rounded-xl transition-all shadow-lg shadow-red-600/20">Redeem</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: TASKS -->
+            <div id="view-tasks" class="page-view py-20">
+                <div class="max-w-6xl mx-auto px-6">
+                    <div class="text-center mb-12">
+                        <h2 class="text-3xl md:text-4xl font-extrabold uppercase tracking-tight mb-4 text-white">League <span class="text-red-500">Tasks</span></h2>
+                        <p class="text-gray-400">Complete challenges to earn points and climb the ranks.</p>
+                    </div>
+                    <div id="tasks-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <!-- Tasks render here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: HALL OF FAME -->
+            <div id="view-hall-of-fame" class="page-view py-20">
+                <div class="max-w-6xl mx-auto px-6">
+                    <div class="text-center mb-12">
+                        <h2 class="text-3xl md:text-4xl font-extrabold uppercase tracking-tight mb-4 text-white">Hall of <span class="text-red-500">Fame</span></h2>
+                        <p class="text-gray-400">Honoring the champions and top competitors from previous league seasons.</p>
+                    </div>
+                    <div id="archives-container" class="grid grid-cols-1 md:grid-cols-2 gap-8"></div>
+                </div>
+            </div>
+
+            <!-- VIEW: COMMUNITY VIDEOS -->
+            <div id="view-community-videos" class="page-view py-20">
+                <div class="max-w-6xl mx-auto px-6">
+                    <div class="text-center mb-12">
+                        <h2 class="text-3xl md:text-4xl font-extrabold uppercase tracking-tight mb-4 text-white">Community <span class="text-red-500">Highlights</span></h2>
+                        <p class="text-gray-400">Watch the best clips and content from the National League Tunisia community.</p>
+                    </div>
+                    <div id="videos-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <!-- Videos render here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: CHAT -->
+            <div id="view-chat" class="page-view py-20">
+                <div class="max-w-4xl mx-auto px-6">
+                    <div class="text-center mb-12">
+                        <h2 class="text-3xl md:text-4xl font-extrabold uppercase tracking-tight mb-4">Community <span class="text-red-500">Chat</span></h2>
+                        <p class="text-gray-400">Connect with fellow players in real-time.</p>
+                    </div>
+                    <div class="bg-[#0f111a]/95 border border-gray-800 rounded-2xl flex flex-col h-[600px] shadow-2xl overflow-hidden">
+                        <div id="chat-messages" class="flex-grow p-6 overflow-y-auto space-y-4 scroll-smooth">
+                            <!-- Messages will render here -->
+                        </div>
+                        <div class="p-4 bg-gray-900/50 border-t border-gray-800">
+                            <form onsubmit="handleSendMessage(event)" class="flex gap-4">
+                                <input type="text" id="chat-input" placeholder="Type your message..." class="flex-grow bg-[#07080c] border border-gray-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-red-500/60 transition-colors">
+                                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-3 rounded-xl transition-all shadow-lg shadow-red-600/20">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: USER PROFILE -->
+            <div id="view-profile" class="page-view py-20">
+                <div class="max-w-4xl mx-auto px-6">
+                    <div class="bg-[#0f111a]/95 border border-gray-800 rounded-2xl p-8 glow-effect">
+                        <div class="flex flex-col md:flex-row items-center gap-8 mb-12">
+                            <div class="relative group">
+                                <div id="profile-avatar" class="w-24 h-24 bg-gradient-to-tr from-red-600 to-rose-600 rounded-2xl flex items-center justify-center text-3xl font-bold text-white shadow-xl shadow-red-600/20 overflow-hidden bg-cover bg-center"></div>
+                                <button onclick="triggerAvatarUpload()" class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center rounded-2xl transition-opacity duration-300">
+                                    <i class="fas fa-camera text-white text-xl"></i>
+                                </button>
+                                <input type="file" id="avatar-upload" class="hidden" accept="image/*" onchange="handleAvatarUpload(event)">
+                            </div>
+                            <div class="text-center md:text-left">
+                                <div class="flex items-center gap-4 mb-2 justify-center md:justify-start">
+                                    <h2 id="profile-name" class="text-3xl font-black text-white uppercase tracking-tight"></h2>
+                                    <button onclick="editUsername()" class="text-gray-500 hover:text-red-500 transition-colors">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </div>
+                                <div class="flex flex-wrap justify-center md:justify-start gap-3">
+                                    <span id="profile-role" class="text-[10px] font-bold uppercase px-3 py-1 rounded-md border border-gray-700 text-gray-400 tracking-widest"></span>
+                                    <span id="profile-tier" class="text-[10px] font-bold uppercase px-3 py-1 rounded-md border tracking-widest"></span>
+                                    <span id="profile-rank" class="text-[10px] font-bold uppercase px-3 py-1 rounded-md border border-red-500/30 bg-red-500/10 text-red-500 tracking-widest"></span>
+                                </div>
+                                <!-- Seasonal Achievement Badges -->
+                                <div id="profile-badges" class="flex flex-wrap justify-center md:justify-start gap-2 mt-4"></div>
+                            </div>
+                            <div class="ml-auto text-center md:text-right">
+                                <div class="text-xs font-bold text-gray-500 uppercase mb-1 tracking-widest">Current Balance</div>
+                                <div id="profile-points" class="text-4xl font-black text-white"><span class="text-red-500 ml-2 text-xl italic">LP</span></div>
+                            </div>
+                        </div>
+
+                        <div class="border-t border-gray-800 pt-8">
+                            <h3 class="text-sm font-bold text-white uppercase tracking-widest mb-6 flex items-center">
+                                <i class="fas fa-history text-red-500 mr-2"></i> Recent Point History
+                            </h3>
+                            <div id="profile-history-list" class="space-y-3">
+                                <!-- History items render here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: GAMES -->
+            <div id="view-games" class="page-view py-20">
+                <div class="max-w-7xl mx-auto px-6">
+                    <div class="text-center mb-16">
+                        <h2 class="text-3xl md:text-5xl font-black uppercase tracking-tight mb-4 text-white">Popular <span class="text-red-500">Games</span></h2>
+                        <p class="text-gray-400 font-semibold italic tracking-wide">Players Join This Games Too</p>
+                    </div>
+
+                    <!-- Game Search Bar -->
+                    <div class="max-w-md mx-auto mb-12 relative group">
+                        <input type="text" id="game-search" oninput="filterGames()" placeholder="Search for a game..." class="w-full bg-[#0f111a] border border-gray-800 rounded-2xl px-6 py-4 pl-12 text-sm text-white focus:outline-none focus:border-red-500/60 transition-all duration-300 shadow-xl group-hover:border-red-500/30">
+                        <i class="fas fa-search absolute left-5 top-1/2 -translate-y-1/2 text-gray-500 group-hover:text-red-500 transition-colors"></i>
+                    </div>
+                    
+                    <div id="games-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
+                        <!-- Tournament cards render here dynamicly -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW 3: SEPARATED LIVE EVENTS PAGE -->
+            <div id="view-events-page" class="page-view py-20">
+                <div class="max-w-6xl mx-auto px-6">
+                    <div class="text-center mb-12">
+                        <h2 class="text-3xl md:text-4xl font-extrabold uppercase tracking-tight mb-4">Upcoming <span class="text-red-500">Events</span></h2>
+                        <p class="text-gray-400">Live tournaments, scrims, and announcements hosted by administrators.</p>
+                    </div>
+                    <div id="events-container-list" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <!-- Dynamic event objects print inside here -->
+                        <div class="bg-[#0f111a]/80 border border-gray-800 p-6 rounded-2xl">
+                            <span class="text-xs bg-red-600 text-white font-bold px-3 py-1 rounded-full uppercase">Tournament</span>
+                            <h3 class="text-xl font-bold text-white mt-3 mb-2">Tunisian National Scrims V1</h3>
+                            <p class="text-gray-400 text-sm mb-4">The inaugural launch community tournament registration phase is open now.</p>
+                            <div class="text-xs text-gray-500 flex items-center"><i class="far fa-clock mr-2"></i>Automated Default System Post</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW 4: DYNAMIC DUAL LOGIN INTERFACE (STANDARD COMMUNITY + ADMIN SYSTEM) -->
+            <div id="view-login-page" class="page-view py-24">
+                <div class="max-w-md mx-auto px-6">
+                    <div class="bg-[#0f111a]/95 border border-gray-800/90 rounded-2xl p-8 glow-effect">
+                        
+                        <!-- Login Option Tabs -->
+                        <div class="flex border-b border-gray-800 mb-8">
+                            <button id="tab-player-login" onclick="switchLoginTab('player')" class="w-1/2 pb-3 font-bold text-sm border-b-2 border-red-500 text-white transition-colors">
+                                <i class="fas fa-users mr-2"></i>Community
+                            </button>
+                            <button id="tab-staff-login" onclick="switchLoginTab('staff')" class="w-1/2 pb-3 font-bold text-sm border-b-2 border-transparent text-gray-500 hover:text-gray-300 transition-colors">
+                                <i class="fas fa-user-shield mr-2"></i>Management
+                            </button>
+                        </div>
+
+                        <!-- 1. STANDARD PLAYER LOGIN SYSTEM (DISCORD / GOOGLE) -->
+                        <div id="pane-player-login" class="space-y-4">
+                            <div class="text-center mb-6">
+                                <h2 id="player-auth-title" class="text-xl font-bold text-white mb-1">Join the Competition</h2>
+                                <p id="player-auth-subtitle" class="text-xs text-gray-400">Sign in with your email and password to access the league.</p>
+                            </div>
+
+                            <div id="player-auth-error" class="hidden bg-red-500/10 border border-red-500/30 text-red-400 text-xs p-3 rounded-lg text-center mb-4"></div>
+
+                            <!-- Toggle between Login and Register -->
+                            <div class="flex justify-center mb-6">
+                                <button id="toggle-login" onclick="togglePlayerAuthMode('login')" class="px-4 py-2 rounded-l-lg font-bold text-sm transition-colors border border-gray-700 bg-red-600 text-white">Login</button>
+                                <button id="toggle-register" onclick="togglePlayerAuthMode('register')" class="px-4 py-2 rounded-r-lg font-bold text-sm transition-colors border border-gray-700 bg-[#0f111a] text-gray-400 hover:text-white">Register</button>
+                            </div>
+
+                            <!-- Player Login Form -->
+                            <form id="player-login-form" onsubmit="handlePlayerAuth(event, 'login')" class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-gray-400 mb-1.5 tracking-wider">Email Address</label>
+                                    <input type="email" id="player-login-email" required placeholder="name@domain.com" class="w-full bg-[#07080c] border border-gray-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-red-500/60 transition-colors">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between items-center mb-1.5">
+                                        <label class="block text-xs font-bold uppercase text-gray-400 tracking-wider">Password</label>
+                                        <button type="button" onclick="handleForgotPassword()" class="text-[10px] text-red-500 hover:text-red-400 font-bold uppercase tracking-wider transition-colors">Forgot Password?</button>
+                                    </div>
+                                    <div class="relative">
+                                        <input type="password" id="player-login-password" required placeholder="••••••••" class="w-full bg-[#07080c] border border-gray-800 rounded-xl px-4 py-3 pr-12 text-sm text-white focus:outline-none focus:border-red-500/60 transition-colors">
+                                        <button type="button" onclick="togglePasswordVisibility('player-login-password', 'eye-login')" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-red-500 transition-colors">
+                                            <i id="eye-login" class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl tracking-wide shadow-lg shadow-red-600/10 transition-colors">Sign In</button>
+                            </form>
+
+                            <!-- Player Register Form -->
+                            <form id="player-register-form" onsubmit="handlePlayerAuth(event, 'register')" class="space-y-4 hidden">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-gray-400 mb-1.5 tracking-wider">Email Address</label>
+                                    <input type="email" id="player-register-email" required placeholder="name@domain.com" class="w-full bg-[#07080c] border border-gray-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-red-500/60 transition-colors">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-gray-400 mb-1.5 tracking-wider">Create Password</label>
+                                    <div class="relative">
+                                        <input type="password" id="player-register-password" required placeholder="••••••••" class="w-full bg-[#07080c] border border-gray-800 rounded-xl px-4 py-3 pr-12 text-sm text-white focus:outline-none focus:border-red-500/60 transition-colors">
+                                        <button type="button" onclick="togglePasswordVisibility('player-register-password', 'eye-reg')" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-red-500 transition-colors">
+                                            <i id="eye-reg" class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl tracking-wide shadow-lg shadow-red-600/10 transition-colors">Register Account</button>
+                            </form>
+
+                            <p class="text-[10px] text-gray-500 text-center mt-6">By signing in, you agree to N.L.T fair play code and verification tracking guidelines.</p>
+                        </div>
+
+                        <!-- 2. SECURE HIDDEN STAFF/ADMIN PORTAL FORM -->
+                        <div id="pane-staff-login" class="hidden space-y-5">
+                            <div class="text-center mb-2">
+                                <h2 class="text-xl font-bold text-white">Console Administration</h2>
+                                <p class="text-xs text-gray-500">Access point reserved exclusively for authorized terminal configurations.</p>
+                            </div>
+                            
+                            <div id="login-error" class="hidden bg-red-500/10 border border-red-500/30 text-red-400 text-xs p-3 rounded-lg text-center"></div>
+
+                            <form id="auth-form" onsubmit="handleAuthEngine(event)" class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-gray-400 mb-1.5 tracking-wider">Email Address</label>
+                                    <input type="email" id="auth-email" required placeholder="name@domain.com" class="w-full bg-[#07080c] border border-gray-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-red-500/60 transition-colors">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-gray-400 mb-1.5 tracking-wider">Password</label>
+                                    <div class="relative">
+                                        <input type="password" id="auth-password" required placeholder="••••••••" class="w-full bg-[#07080c] border border-gray-800 rounded-xl px-4 py-3 pr-12 text-sm text-white focus:outline-none focus:border-red-500/60 transition-colors">
+                                        <button type="button" onclick="togglePasswordVisibility('auth-password', 'eye-admin')" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-red-500 transition-colors">
+                                            <i id="eye-admin" class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl tracking-wide shadow-lg shadow-red-600/10 transition-colors">
+                                    Authenticate Terminal
+                                </button>
+                            </form>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW 5: HIDDEN ADMINISTRATOR SYSTEM CONTROLS DASHBOARD -->
+            <div id="view-admin-dashboard" class="page-view py-20">
+                <div class="max-w-4xl mx-auto px-6">
+                    <div class="bg-red-500/5 border border-red-500/20 p-6 rounded-2xl flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-4">
+                        <div>
+                            <span class="text-xs bg-red-600 text-white px-3 py-1 rounded-md font-bold uppercase tracking-widest">Active System Clearance</span>
+                            <h2 class="text-2xl font-black text-white mt-2">N.L.T Admin Dashboard</h2>
+                        </div>
+                        <button onclick="handleLogout()" class="bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-bold px-4 py-2 rounded-xl transition-colors">
+                            <i class="fas fa-sign-out-alt mr-2"></i>Secure Log-out
+                        </button>
+                    </div>
+
+                    <!-- Admin Sub-tabs (Windows) with Navigation Arrows -->
+                    <div class="relative max-w-4xl mb-8">
+                        <button onclick="scrollAdminTabs(-100)" class="absolute -left-2 top-1/2 -translate-y-1/2 z-20 bg-[#0f111a] p-1.5 rounded-full border border-gray-800 text-red-500 hover:scale-110 transition-transform shadow-xl">
+                            <i class="fas fa-chevron-left text-[10px]"></i>
+                        </button>
+                        <div id="admin-tabs-scroll" class="flex overflow-x-auto scroll-smooth no-scrollbar gap-4 px-10 items-center whitespace-nowrap">
+                            <button onclick="switchAdminTab('events')" id="admin-tab-events" class="bg-red-600 text-white px-4 py-2 rounded-lg text-xs font-bold">Event Management</button>
+                            <button onclick="switchAdminTab('tournaments')" id="admin-tab-tournaments" class="bg-gray-800 text-gray-400 hover:text-white px-4 py-2 rounded-lg text-xs font-bold transition-colors">Tournament Management</button>
+                            <button onclick="switchAdminTab('users')" id="admin-tab-users" class="bg-gray-800 text-gray-400 hover:text-white px-4 py-2 rounded-lg text-xs font-bold transition-colors">User Management</button>
+                            <button onclick="switchAdminTab('videos')" id="admin-tab-videos" class="bg-gray-800 text-gray-400 hover:text-white px-4 py-2 rounded-lg text-xs font-bold transition-colors">Video Management</button>
+                            <button onclick="switchAdminTab('hall-of-fame')" id="admin-tab-hall-of-fame" class="bg-gray-800 text-gray-400 hover:text-white px-4 py-2 rounded-lg text-xs font-bold transition-colors">Hall of Fame</button>
+                            <button onclick="switchAdminTab('tasks')" id="admin-tab-tasks" class="bg-gray-800 text-gray-400 hover:text-white px-4 py-2 rounded-lg text-xs font-bold transition-colors">Task Management</button>
+                            <button onclick="switchAdminTab('activity')" id="admin-tab-activity" class="bg-gray-800 text-gray-400 hover:text-white px-4 py-2 rounded-lg text-xs font-bold transition-colors">Recent Activity</button>
+                        </div>
+                        <button onclick="scrollAdminTabs(100)" class="absolute -right-2 top-1/2 -translate-y-1/2 z-20 bg-[#0f111a] p-1.5 rounded-full border border-gray-800 text-red-500 hover:scale-110 transition-transform shadow-xl">
+                            <i class="fas fa-chevron-right text-[10px]"></i>
+                        </button>
+                    </div>
+
+                    <!-- Tournament Management Section -->
+                    <div id="admin-tournament-management" class="hidden space-y-6">
+                        <div class="bg-[#0f111a] border border-gray-800 p-6 rounded-2xl">
+                            <h3 class="font-bold text-white mb-4 uppercase text-xs tracking-wider border-b border-gray-800 pb-2">Create New Tournament Card</h3>
+                            <form onsubmit="postTournament(event)" class="space-y-4">
+                                <input type="text" id="tourney-name" required placeholder="Tournament Name (e.g. Valorant Pro Cup)" class="w-full bg-[#07080c] border border-gray-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-red-500">
+                                <input type="text" id="tourney-subtitle" required placeholder="Subtitle (e.g. Special Event for Elites)" class="w-full bg-[#07080c] border border-gray-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-red-500">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <input type="datetime-local" id="tourney-start-time" onfocus="this.min = new Date(new Date().getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)" class="w-full bg-[#07080c] border border-gray-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-red-500">
+                                    <input type="text" id="tourney-schedule-label" placeholder="Event Label (e.g. Main Event)" class="w-full bg-[#07080c] border border-gray-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-red-500">
+                                </div>
+                                <textarea id="tourney-rules" placeholder="Tournament Rules (One per line)" class="w-full bg-[#07080c] border border-gray-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-red-500" rows="3"></textarea>
+                                <div class="flex flex-col sm:flex-row gap-3">
+                                    <input type="url" id="tourney-img-url" placeholder="Banner Image URL" class="flex-grow bg-[#07080c] border border-gray-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-red-500">
+                                    <div class="flex items-center text-[10px] font-bold text-gray-500 uppercase">Or</div>
+                                    <input type="file" id="tourney-img-file" accept="image/*" class="w-full sm:w-auto bg-[#07080c] border border-gray-800 rounded-lg p-1.5 text-[10px] text-white">
+                                </div>
+                                <div class="flex gap-3">
+                                    <button type="submit" id="tourney-submit-btn" class="bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-2 rounded-xl text-xs transition-colors">Save Tournament Card</button>
+                                    <button type="button" id="tourney-cancel-btn" onclick="cancelTournamentEdit()" class="hidden bg-gray-800 hover:bg-gray-700 text-gray-300 font-bold px-6 py-2 rounded-xl text-xs transition-colors">Cancel Edit</button>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="bg-[#0f111a] border border-gray-800 rounded-2xl p-6">
+                            <h3 class="font-bold text-white mb-4 uppercase text-xs tracking-wider border-b border-gray-800 pb-2">Active Tournament Cards</h3>
+                            <div id="admin-tournament-list" class="space-y-3"></div>
+                        </div>
+                    </div>
+
+                    <!-- Hall of Fame Management Section -->
+                    <div id="admin-hall-of-fame-management" class="hidden space-y-6">
+                        <div class="bg-[#0f111a] border border-gray-800 rounded-2xl p-6">
+                            <h3 class="font-bold text-white mb-4 uppercase text-xs tracking-wider border-b border-gray-800 pb-2">Hall of Fame Management</h3>
+                            <div id="admin-hall-of-fame-list" class="space-y-3">
+                                <!-- Archives list renders here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Task Management Section -->
+                    <div id="admin-tasks-management" class="hidden space-y-6">
+                        <div class="bg-[#0f111a] border border-gray-800 p-6 rounded-2xl">
+                            <h3 class="font-bold text-white mb-4 uppercase text-xs tracking-wider border-b border-gray-800 pb-2">Create New Verifiable Task</h3>
+                            <form onsubmit="postAdminTask(event)" class="space-y-4">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-[10px] text-gray-400 font-bold mb-1 uppercase tracking-widest">Task Name</label>
+                                        <input type="text" id="admin-task-name" required placeholder="e.g. Profile Setup" class="w-full bg-[#07080c] border border-gray-800 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-red-500 transition-colors">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] text-gray-400 font-bold mb-1 uppercase tracking-widest">LP Reward Amount</label>
+                                        <input type="number" id="admin-task-points" required placeholder="50" class="w-full bg-[#07080c] border border-gray-800 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-red-500 transition-colors">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] text-gray-400 font-bold mb-1 uppercase tracking-widest">Verification Logic (The System will check this)</label>
+                                    <select id="admin-task-type" class="w-full bg-[#07080c] border border-gray-800 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-red-500 transition-colors">
+                                        <option value="DISCORD">Condition: Discord Account Connected</option>
+                                        <option value="AVATAR">Condition: Profile Avatar Uploaded</option>
+                                        <option value="VIDEO">Condition: Posted a Community Video</option>
+                                        <option value="LOGIN">Condition: Daily Login Streak Active</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-2.5 rounded-xl text-xs transition-all shadow-lg shadow-red-600/20">Create Task</button>
+                            </form>
+                        </div>
+                        <div class="bg-[#0f111a] border border-gray-800 rounded-2xl p-6">
+                            <h3 class="font-bold text-white mb-4 uppercase text-xs tracking-wider border-b border-gray-800 pb-2">Active Task List</h3>
+                            <div id="admin-tasks-list" class="space-y-3"></div>
+                        </div>
+                    </div>
+
+                    <!-- User Management Section (Search Bar Added) -->
+                    <div id="admin-user-management" class="hidden space-y-6">
+                        <div class="relative w-full md:w-96 mb-6">
+                            <input type="text" id="admin-user-search" oninput="renderAdminUserList()" placeholder="Search members by email..." class="w-full bg-[#07080c] border border-gray-800 rounded-xl px-4 py-3 pl-10 text-sm text-white focus:outline-none focus:border-red-500/60 transition-colors">
+                            <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 text-xs"></i>
+                        </div>
+
+                        <div class="bg-[#0f111a] border border-gray-800 rounded-2xl overflow-hidden">
+                            <table class="w-full text-left border-collapse">
+                                <thead class="bg-gray-900/50 text-[10px] uppercase font-bold text-gray-500 border-b border-gray-800">
+                                    <tr>
+                                        <th class="px-4 py-3">User Profile</th>
+                                        <th class="px-4 py-3">Assigned Role</th>
+                                        <th class="px-4 py-3">League Points</th>
+                                        <th class="px-4 py-3 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-user-list" class="divide-y divide-gray-800/50">
+                                    <!-- Dynamic Rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Video Management Section -->
+                    <div id="admin-video-management" class="hidden space-y-6">
+                        <div class="bg-[#0f111a] border border-gray-800 p-6 rounded-2xl">
+                            <h3 class="font-bold text-white mb-4 uppercase text-xs tracking-wider border-b border-gray-800 pb-2">Upload Community Video</h3>
+                            <form onsubmit="postVideo(event)" class="space-y-4">
+                                <input type="text" id="video-title" required placeholder="Video Title" class="w-full bg-[#07080c] border border-gray-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-red-500">
+                                <input type="url" id="video-url" required placeholder="Video URL (YouTube/Direct Link)" class="w-full bg-[#07080c] border border-gray-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-red-500">
+                                <div class="flex flex-col sm:flex-row gap-3">
+                                    <div class="flex items-center text-[10px] font-bold text-gray-500 uppercase">Or</div>
+                                    <input type="file" id="video-file" accept="video/*" class="w-full sm:w-auto bg-[#07080c] border border-gray-800 rounded-lg p-1.5 text-[10px] text-white focus:outline-none focus:border-red-500">
+                                </div>
+                                <textarea id="video-desc" placeholder="Video Description" class="w-full bg-[#07080c] border border-gray-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-red-500"></textarea>
+                                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-2 rounded-xl text-xs transition-colors">Post Video</button>
+                            </form>
+                        </div>
+                        <div class="bg-[#0f111a] border border-gray-800 rounded-2xl p-6">
+                            <h3 class="font-bold text-white mb-4 uppercase text-xs tracking-wider border-b border-gray-800 pb-2">Active Videos</h3>
+                            <div id="admin-video-list" class="space-y-3">
+                                <!-- Admin video list renders here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity Section -->
+                    <div id="admin-activity-pane" class="hidden space-y-6">
+
+                        <!-- Leaderboard Reset Tool -->
+                        <div class="bg-[#0f111a] border border-gray-800 p-6 rounded-2xl">
+                            <h3 class="font-bold text-white mb-4 uppercase text-xs tracking-wider border-b border-gray-800 pb-2"><i class="fas fa-calendar-check text-red-500 mr-2"></i>Season Control</h3>
+                            <div class="flex flex-col md:flex-row items-end gap-4">
+                                <div class="flex-grow">
+                                    <label class="block text-[10px] text-gray-400 font-bold mb-1 uppercase tracking-widest">Season Identifier</label>
+                                    <input type="text" id="admin-season-input" placeholder="e.g. Season 2 - Spring 2026" class="w-full bg-[#07080c] border border-gray-800 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-red-500 transition-colors">
+                                </div>
+                                <button onclick="resetLeaderboardSeason()" class="bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-2.5 rounded-xl text-xs transition-all shadow-lg shadow-red-600/20 whitespace-nowrap">
+                                    Archive & Reset Season
+                                </button>
+                            </div>
+                            <p class="mt-4 text-[9px] text-gray-500 uppercase font-medium">This will save current rankings to the archive and reset all player LP to zero.</p>
+                            <p class="mt-2 text-[9px] text-gray-500 uppercase font-medium">The season name will be displayed on the home page.</p>
+                        </div>
+
+                        <div class="flex justify-end gap-3">
+                            <button onclick="clearChat()" class="bg-orange-600/10 border border-orange-500/30 text-orange-400 text-[10px] font-bold px-4 py-2 rounded-lg hover:bg-orange-600 hover:text-white transition-all">
+                                <i class="fas fa-comment-slash mr-2"></i>Clear Community Chat
+                            </button>
+                            <button onclick="clearAdminActivityLog()" class="bg-red-600/10 border border-red-500/30 text-red-400 text-[10px] font-bold px-4 py-2 rounded-lg hover:bg-red-600 hover:text-white transition-all">
+                                <i class="fas fa-trash-alt mr-2"></i>Clear Activity Logs
+                            </button>
+                        </div>
+                        <div class="bg-[#0f111a] border border-gray-800 rounded-2xl overflow-hidden">
+                            <table class="w-full text-left border-collapse">
+                                <thead class="bg-gray-900/50 text-[10px] uppercase font-bold text-gray-500 border-b border-gray-800">
+                                    <tr>
+                                        <th class="px-4 py-3">Admin</th>
+                                        <th class="px-4 py-3">Target Player</th>
+                                        <th class="px-4 py-3">Action</th>
+                                        <th class="px-4 py-3 text-right">Timestamp</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-activity-list" class="divide-y divide-gray-800/50">
+                                    <!-- Activity logs render here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="admin-event-management" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <!-- Left Panel Form -->
+                        <div class="lg:col-span-1 bg-[#0f111a] border border-gray-800 p-6 rounded-2xl h-fit">
+                            <h3 class="font-bold text-white mb-4 uppercase text-xs tracking-wider border-b border-gray-800 pb-2"><i class="fas fa-bullhorn text-red-500 mr-2"></i>Broadcast Event</h3>
+                            <form onsubmit="postAdminEvent(event)" class="space-y-4">
+                                <div>
+                                    <label class="block text-xs text-gray-400 font-bold mb-1 uppercase">Event Headline</label>
+                                    <input type="text" id="event-title" required placeholder="e.g., Valorant 5v5 Cup" class="w-full bg-[#07080c] border border-gray-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-red-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 font-bold mb-1 uppercase">Event Classification</label>
+                                    <select id="event-tag" class="w-full bg-[#07080c] border border-gray-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-red-500">
+                                        <option value="Tournament">Tournament</option>
+                                        <option value="Scrims">Scrims</option>
+                                        <option value="Announcement">Announcement</option>
+                                        <option value="Community">Community Match</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 font-bold mb-1 uppercase">Context Summary</label>
+                                    <textarea id="event-desc" rows="4" required placeholder="Provide parameters and criteria details here..." class="w-full bg-[#07080c] border border-gray-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-red-500"></textarea>
+                                </div>
+                                <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl text-xs tracking-wide transition-colors">
+                                    Broadcast
+                                </button>
+                            </form>
+                        </div>
+                        
+                        <!-- Multiplier Configuration Tool -->
+                        <div class="lg:col-span-1 bg-[#0f111a] border border-gray-800 p-6 rounded-2xl h-fit">
+                            <h3 class="font-bold text-white mb-4 uppercase text-xs tracking-wider border-b border-gray-800 pb-2"><i class="fas fa-bolt text-yellow-500 mr-2"></i>Multiplier Tool</h3>
+                            <form onsubmit="updateEventMultiplier(event)" class="space-y-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <label class="text-xs text-gray-400 font-bold uppercase tracking-wider">Active Status</label>
+                                    <input type="checkbox" id="admin-mult-active" class="w-4 h-4 accent-red-600">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 font-bold mb-1 uppercase tracking-wider">XP Multiplier</label>
+                                    <input type="number" id="admin-mult-value" step="0.1" min="1" required class="w-full bg-[#07080c] border border-gray-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-red-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 font-bold mb-1 uppercase tracking-wider">Event Label</label>
+                                    <input type="text" id="admin-mult-label" required placeholder="e.g. SUMMER DOUBLE XP" class="w-full bg-[#07080c] border border-gray-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-red-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 font-bold mb-1 uppercase tracking-wider">Expiration Date</label>
+                                    <input type="datetime-local" id="admin-mult-endtime" required class="w-full bg-[#07080c] border border-gray-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-red-500">
+                                </div>
+                                <button type="submit" class="w-full bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-2.5 rounded-xl text-xs tracking-wide transition-colors">
+                                    Save Configuration
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Right Panel Live Logs Feed -->
+                        <div class="lg:col-span-1 bg-[#0f111a] border border-gray-800 p-6 rounded-2xl">
+                            <h3 class="font-bold text-white mb-4 uppercase text-xs tracking-wider border-b border-gray-800 pb-2"><i class="fas fa-list text-red-500 mr-2"></i>Active Feed Content Audit Logs</h3>
+                            <div id="admin-log-feed" class="space-y-3 max-h-[400px] overflow-y-auto pr-2">
+                                <!-- Elements render dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-[#050608]/90 border-t border-gray-900 py-12 text-center text-sm text-gray-500 mt-auto">
+            <div class="max-w-7xl mx-auto px-6 space-y-4">
+                <p class="font-bold text-gray-400">&copy; 2026 N.L.T | National League Tunisia. All rights reserved.</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Back to Top Button -->
+    <button id="back-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Back to Top">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <!-- Game Detail Modal -->
+    <div id="game-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-6 hidden">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeGameModal()"></div>
+        <div class="relative bg-[#0f111a] border border-gray-800 w-full max-w-2xl rounded-3xl overflow-hidden shadow-2xl transform transition-all duration-300 scale-95 opacity-0" id="game-modal-content">
+            <button onclick="closeGameModal()" class="absolute top-6 right-6 text-gray-500 hover:text-white transition-colors z-10">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+            
+            <div id="modal-game-banner" class="h-48 bg-cover bg-center relative">
+                <div class="absolute inset-0 bg-gradient-to-t from-[#0f111a] to-transparent"></div>
+                <div class="absolute bottom-6 left-8">
+                    <h2 id="modal-game-title" class="text-3xl font-black text-white uppercase tracking-tight"></h2>
+                </div>
+            </div>
+
+            <div class="p-8 space-y-8">
+                <div>
+                    <h4 class="text-red-500 text-xs font-bold uppercase tracking-widest mb-4 flex items-center">
+                        <i class="fas fa-scroll mr-2"></i> Tournament Rules
+                    </h4>
+                    <ul id="modal-game-rules" class="text-gray-400 text-sm space-y-3">
+                        <!-- Rules injected here -->
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-red-500 text-xs font-bold uppercase tracking-widest mb-4 flex items-center">
+                        <i class="fas fa-calendar-alt mr-2"></i> Upcoming Schedule
+                    </h4>
+                    <div id="modal-game-countdown" class="mb-4 bg-red-600/10 border border-red-500/20 p-4 rounded-xl text-center hidden">
+                        <div class="text-[10px] text-gray-500 uppercase font-bold tracking-widest mb-1">Next Match Starts In</div>
+                        <div id="countdown-display" class="text-2xl font-black text-white font-mono"></div>
+                    </div>
+                    <div id="modal-game-schedule" class="space-y-3">
+                        <!-- Schedule injected here -->
+                    </div>
+                </div>
+
+                <div class="pt-4 text-center">
+                    <button onclick="handleJoinDiscord(); closeGameModal();" class="w-full bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-bold py-4 rounded-xl shadow-xl shadow-red-600/20 transition-all transform hover:-translate-y-1">
+                        Register Now via Discord <i class="fab fa-discord ml-2"></i>
+                    </button>
+                    <p class="mt-4 text-[10px] text-gray-500 font-bold uppercase tracking-widest flex items-center justify-center gap-2">
+                        <span>More info needed?</span>
+                        <a href="javascript:void(0)" onclick="handleJoinDiscord()" class="text-red-500 hover:text-white transition-colors flex items-center">
+                            Join Our Discord <i class="fab fa-discord ml-1 text-xs"></i>
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirm-modal" class="fixed inset-0 z-[150] flex items-center justify-center p-6 hidden">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeConfirmModal()"></div>
+        <div class="relative bg-[#0f111a] border border-gray-800 w-full max-w-sm rounded-3xl p-8 shadow-2xl transform transition-all duration-300 scale-95 opacity-0" id="confirm-modal-content">
+            <div class="text-center">
+                <div class="w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-4 border border-red-500/20">
+                    <i class="fas fa-exclamation-triangle text-red-500 text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2">Confirm Deletion</h3>
+                <p id="confirm-modal-text" class="text-gray-400 text-sm mb-8"></p>
+                <div class="flex gap-4">
+                    <button onclick="closeConfirmModal()" class="flex-1 bg-gray-800 hover:bg-gray-700 text-gray-300 font-bold py-3 rounded-xl transition-all">Cancel</button>
+                    <button id="confirm-execute-btn" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl shadow-lg shadow-red-600/20 transition-all">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- ================= APPLICATION SCRIPT ROUTING ENGINE ================= -->
+    <script>
+        // CONFIGURATION: Set your chosen admin email address right here!
+        const TARGET_ADMIN_EMAIL = "admins@nlt.tn";
+        const TARGET_ADMIN_PASSWORD = "adminpassword123"; // Added a password for admin
+
+        // Global Event Multiplier Configuration
+        let EVENT_CONFIG = {
+            active: true,
+            multiplier: 2,
+            label: "SPRING DOUBLE XP",
+            endTime: "2026-06-15T00:00:00"
+        };
+
+        let currentAuthStatus = { loggedIn: false, role: null, name: null };
+        let customEventsMemory = [];
+        let communityVideos = []; // Store video objects
+        let adminActivityLog = []; // Global activity tracking
+        let tournamentCards = []; // Dynamic tournament data
+        let dynamicTasks = []; // Admin controlled tasks
+        let multiplierCountdownInterval = null; // Global handle for countdown
+        let users = []; // Array to store registered users
+
+        const AVAILABLE_ROLES = [
+            "player", "admin", "VIP", "Pro",
+            "👑 𝔑.𝔏.𝔗 | 𝔑𝔞𝔱𝔦𝔬𝔫𝔞𝔫 𝔏𝔢𝔞𝔤𝔲𝔢",
+            "╭╭  ⊱𝓒𝓱𝓪𝓫𝓻𝓸𝓬𝓱⊱ ╮╮",
+            "SOVIETY",
+            "SALVATORE",
+            "Security",
+            "BOT",
+            "💚",
+            "carl-bot",
+            "ProBot ✨",
+            "BL LOGS",
+            ".",
+            "╭╭  ⊱𝓕𝓸𝓾𝓷𝓭𝓮𝓻⊱ ╮╮",
+            "╭╭  ⊱𝓞𝔀𝓷𝓮𝓻⊱ ╮╮",
+            "╭╭  ⊱𝓢𝓤𝓟𝓔𝓡𝓥𝓘𝓢𝓞𝓡⊱ ╮╮",
+            "╭╭  ⊱HighRank⊱ ╮╮",
+            "╭╭  ⊱𝓒𝓗𝓘𝓔𝓕 𝓓𝓔𝓥𝓔𝓛居𝓟𝓔𝓡⊱ ╮╮",
+            "╭╭  ⊱𝓓𝓮𝓿⊱ ╮╮",
+            "╭╭  ⊱HEAD ADMIN⊱ ╮╮",
+            "╭╭  ⊱ADMIN⊱ ╮╮",
+            "╭╭  ⊱Moderators⊱ ╮╮",
+            "╭╭  ⊱Supporter⊱ ╮╮",
+            "╭╭  ⊱! DESIGNER⊱ ╮╮",
+            "move",
+            "mt/def",
+            "💎 VIP / DM = BAN",
+            "╭╭  ⊱𝓡𝓸𝓵𝓮𝓹𝓵𝓪𝔂⊱ ╮╮",
+            "╭╭  ⊱𝓟𝓪𝓻𝓽𝓷𝓮𝓻𝓼𝓱𝓲𝓹⊱ ╮╮",
+            "GIRL",
+            "BOY",
+            "🖤 ╭╭  ⊱🖤 family 🖤⊱ ╮╮ 🖤",
+            "GTA-V",
+            "Valorant",
+            "Roblox",
+            "League-of-Legends",
+            "Counter-Strike",
+            "Minecraft",
+            "Freefire mohtaref",
+            "fortnite",
+            "5obiz yabs",
+            "╭╭  ⊱𝓜𝓪𝓼𝓽𝓮𝓻 𝓶𝓪𝓷𝓪𝓰𝓮𝓻⊱ ╮╮",
+            "╭╭  ⊱𝓜𝓪𝓼𝓽𝓮𝓻⊱ ╮╮",
+            "Blacklist",
+            "Server Booster",
+            "Noctaly"
+        ];
+        
+        const ADMIN_ROLES = ["admin", "👑 𝔑.𝔏.𝔗 | 𝔑𝔞𝔱𝔦𝔬𝔫𝔞𝔫 𝔏𝔢𝔞𝔤𝔲𝔢", "╭╭  ⊱𝓕𝓸𝓾𝓷𝓭𝓮𝓻⊱ ╮╮", "╭╭  ⊱𝓞𝔀𝓷𝓮𝓻⊱ ╮╮", "╭╭  ⊱𝓢𝓤𝓟𝓔𝓡𝓥𝓘𝓢𝓞𝓡⊱ ╮╮", "╭╭  ⊱HighRank⊱ ╮╮", "╭╭  ⊱𝓒𝓗𝓘𝓔𝓕 𝓓𝓔𝓥𝓔𝓛居𝓟𝓔𝓡⊱ ╮╮", "╭╭  ⊱𝓓𝓮𝓿⊱ ╮╮", "╭╭  ⊱HEAD ADMIN⊱ ╮╮", "╭╭  ⊱ADMIN⊱ ╮╮", "╭╭  ⊱Moderators⊱ ╮╮"];
+        const REDEEM_CODES = { 'NLT2026': 100, 'NYROX-GIFT': 250, 'START-BONUS': 50, 'ELITE-ACCESS': 500 };
+
+        const INITIAL_ADMIN = {
+            email: TARGET_ADMIN_EMAIL,
+                    password: TARGET_ADMIN_PASSWORD, // In a real app, this would be hashed
+                    role: 'admin',
+                    name: 'System Administrator',
+                    points: 0,
+                    history: [],
+                    hasReceivedLoginPoints: true,
+                    hasJoinedDiscord: true
+        };
+
+        function isAdmin(role) {
+            return ADMIN_ROLES.includes(role);
+        }
+
+        function initApp() {
+            // Initialize users from localStorage or with default admin
+            const storedUsers = localStorage.getItem('nlt_users');
+            if (storedUsers) {
+                users = JSON.parse(storedUsers);
+            } else {
+                users.push(INITIAL_ADMIN);
+
+                // Add sample players to make the leaderboard active immediately
+                users.push(
+                    { email: 'skander@nlt.tn', password: 'password123', role: 'player', name: 'Skander Pro', points: 350, history: [], hasReceivedLoginPoints: true, hasJoinedDiscord: true },
+                    { email: 'aziz@nlt.tn', password: 'password123', role: 'player', name: 'Aziz Gamer', points: 180, history: [], hasReceivedLoginPoints: true, hasJoinedDiscord: true },
+                    { email: 'meriam@nlt.tn', password: 'password123', role: 'player', name: 'Meriam_DZ', points: 95, history: [], hasReceivedLoginPoints: true, hasJoinedDiscord: true }
+                );
+
+                // Ensure everyone has history
+                users.forEach(u => { if(!u.history) u.history = []; });
+                localStorage.setItem('nlt_users', JSON.stringify(users));
+            }
+            
+            // Initialize events
+            const storedEvents = localStorage.getItem('nlt_events');
+            if (storedEvents) {
+                customEventsMemory = JSON.parse(storedEvents);
+            }
+
+            // Initialize videos
+            const storedVideos = localStorage.getItem('nlt_videos');
+            if (storedVideos) {
+                communityVideos = JSON.parse(storedVideos);
+            }
+
+            // Initialize admin activity log
+            const storedActivity = localStorage.getItem('nlt_admin_activity');
+            if (storedActivity) {
+                adminActivityLog = JSON.parse(storedActivity);
+            }
+
+            // Initialize Tournaments
+            const storedTourneys = localStorage.getItem('nlt_tournaments');
+            if (storedTourneys) {
+                tournamentCards = JSON.parse(storedTourneys);
+            } else {
+                // Default sample data if nothing exists
+                tournamentCards = [
+                    { id: 'valorant', name: 'Valorant', subtitle: 'Tactical Shooter', banner: 'https://images.unsplash.com/photo-1614027164847-1b2809eb7b9c?auto=format&fit=crop&q=80&w=800' },
+                    { id: 'league of legends', name: 'League of Legends', subtitle: 'Summoners Rift', banner: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&q=80&w=800' },
+                    { id: 'counter-strike 2', name: 'Counter-Strike 2', subtitle: 'Competitive FPS', banner: 'https://images.unsplash.com/photo-1552820728-8b83bb6b773f?auto=format&fit=crop&q=80&w=800' },
+                    { id: 'fortnite', name: 'Fortnite', subtitle: 'Battle Royale', banner: 'https://images.unsplash.com/photo-1605898835518-203843b356f1?auto=format&fit=crop&q=80&w=800' }
+                ];
+                localStorage.setItem('nlt_tournaments', JSON.stringify(tournamentCards));
+            }
+
+            // Initialize Dynamic Tasks
+            const storedTasks = localStorage.getItem('nlt_dynamic_tasks');
+            if (storedTasks) dynamicTasks = JSON.parse(storedTasks);
+
+            // Check if a user is already logged in (e.g., from a previous session)
+            const storedAuthStatus = localStorage.getItem('nlt_auth_status');
+            if (storedAuthStatus) {
+                currentAuthStatus = JSON.parse(storedAuthStatus);
+                if (currentAuthStatus.loggedIn) {
+                    updateNavbarState();
+                }
+            }
+
+            filterTeam('founders');
+            renderEventsFeed();
+            updateHomeStats();
+            renderGames();
+            updateNavbarState(); // Ensure navbar state is correct on load
+            
+            // Load Multiplier Config from storage
+            const storedMult = localStorage.getItem('nlt_event_config');
+            if(storedMult) EVENT_CONFIG = JSON.parse(storedMult);
+            checkEventMultiplier();
+
+            updateSeasonDisplay(); // Display current season on load
+            // Add scroll listener for Back to Top button visibility
+            window.addEventListener('scroll', () => {
+                const btn = document.getElementById('back-to-top');
+                if (window.scrollY > 400) {
+                    btn.classList.add('visible');
+                } else {
+                    btn.classList.remove('visible');
+                }
+            });
+        }
+
+        // View Routing Switcher Core Matrix
+        function navigateTo(viewId) {
+            // Security Guard: Prevent unauthorized access to administrative views
+            if (viewId === 'admin-dashboard' && !isAdmin(currentAuthStatus.role)) {
+                showToast("System Access Denied: Administrator clearance required.", "error");
+                navigateTo('home');
+                return;
+            }
+
+            document.querySelectorAll('.page-view').forEach(view => {
+                view.classList.remove('active');
+            });
+
+            const selectedView = document.getElementById(`view-${viewId}`);
+            if(selectedView) {
+                selectedView.classList.add('active');
+                window.scrollTo(0, 0);
+                if(viewId === 'games') renderGames();
+                if(viewId === 'rankings') renderRankings();
+                if(viewId === 'chat') renderChat();
+                if(viewId === 'shop') renderShop();
+                if(viewId === 'tasks') renderTasks();
+                if(viewId === 'community-videos') renderVideos();
+                if(viewId === 'hall-of-fame') renderHallOfFame();
+                if(viewId === 'profile') renderProfile();
+                if(viewId === 'admin-dashboard') renderAdminUserList();
+            }
+        }
+
+        // Tab Switcher between Player/Community and Admin form inside Authentication View
+        function switchLoginTab(type) {
+            const playerTab = document.getElementById('tab-player-login');
+            const staffTab = document.getElementById('tab-staff-login');
+            const playerPane = document.getElementById('pane-player-login');
+            const staffPane = document.getElementById('pane-staff-login');
+
+            if (type === 'player') {
+                playerTab.classList.add('border-red-500', 'text-white');
+                playerTab.classList.remove('border-transparent', 'text-gray-500');
+                staffTab.classList.remove('border-red-500', 'text-white');
+                staffTab.classList.add('border-transparent', 'text-gray-500');
+                playerPane.classList.remove('hidden');
+                staffPane.classList.add('hidden');
+                togglePlayerAuthMode('login'); // Default to login form when switching to player tab
+            } else {
+                staffTab.classList.add('border-red-500', 'text-white');
+                staffTab.classList.remove('border-transparent', 'text-gray-500');
+                playerTab.classList.remove('border-red-500', 'text-white');
+                playerTab.classList.add('border-transparent', 'text-gray-500');
+                staffPane.classList.remove('hidden');
+                playerPane.classList.add('hidden');
+            }
+        }
+
+        // Toggle between Login and Register forms for players
+        function togglePlayerAuthMode(mode) {
+            const loginForm = document.getElementById('player-login-form');
+            const registerForm = document.getElementById('player-register-form');
+            const toggleLoginBtn = document.getElementById('toggle-login');
+            const toggleRegisterBtn = document.getElementById('toggle-register');
+            const authTitle = document.getElementById('player-auth-title');
+            const authSubtitle = document.getElementById('player-auth-subtitle');
+
+            if (mode === 'login') {
+                loginForm.classList.remove('hidden');
+                registerForm.classList.add('hidden');
+                toggleLoginBtn.classList.add('bg-red-600', 'text-white');
+                toggleLoginBtn.classList.remove('bg-[#0f111a]', 'text-gray-400', 'hover:text-white');
+                toggleRegisterBtn.classList.remove('bg-red-600', 'text-white');
+                toggleRegisterBtn.classList.add('bg-[#0f111a]', 'text-gray-400', 'hover:text-white');
+                authTitle.innerText = "Join the Competition";
+                authSubtitle.innerText = "Sign in with your email and password to access the league.";
+            } else {
+                registerForm.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+                toggleRegisterBtn.classList.add('bg-red-600', 'text-white');
+                toggleRegisterBtn.classList.remove('bg-[#0f111a]', 'text-gray-400', 'hover:text-white');
+                toggleLoginBtn.classList.remove('bg-red-600', 'text-white');
+                toggleLoginBtn.classList.add('bg-[#0f111a]', 'text-gray-400', 'hover:text-white');
+                authTitle.innerText = "Create Your Account";
+                authSubtitle.innerText = "Register to connect, compete, and climb the ranks.";
+            }
+        }
+
+        // Handles Password Recovery
+        function handleForgotPassword() {
+            const email = prompt("Please enter your registered email address:");
+            if (!email) return;
+
+            const user = users.find(u => u.email.toLowerCase() === email.toLowerCase().trim());
+            if (user) {
+                const newPassword = prompt(`Account verified for ${user.email}. Enter your new password:`);
+                if (newPassword && newPassword.length >= 6) {
+                    user.password = newPassword;
+                    localStorage.setItem('nlt_users', JSON.stringify(users));
+                    alert("Security update successful! Your password has been reset.");
+                } else if (newPassword) {
+                    alert("Security requirement: Password must be at least 6 characters.");
+                }
+            } else {
+                alert("Access Denied: No account associated with this email address.");
+            }
+        }
+
+        function switchAdminTab(tab) {
+            const eventsPane = document.getElementById('admin-event-management');
+            const usersPane = document.getElementById('admin-user-management');
+            const videosPane = document.getElementById('admin-video-management');
+            const activityPane = document.getElementById('admin-activity-pane');
+            const eventsBtn = document.getElementById('admin-tab-events');
+            const tourneyPane = document.getElementById('admin-tournament-management');
+            const tasksPane = document.getElementById('admin-tasks-management');
+            const hallOfFamePane = document.getElementById('admin-hall-of-fame-management');
+            const usersBtn = document.getElementById('admin-tab-users');
+            const videosBtn = document.getElementById('admin-tab-videos');
+            const activityBtn = document.getElementById('admin-tab-activity');
+            const tourneyBtn = document.getElementById('admin-tab-tournaments');
+            const hallOfFameBtn = document.getElementById('admin-tab-hall-of-fame');
+            const tasksBtn = document.getElementById('admin-tab-tasks');
+
+            // Hide all and reset buttons
+            [eventsPane, usersPane, videosPane, activityPane, tourneyPane, hallOfFamePane, tasksPane].forEach(p => p && p.classList.add('hidden'));
+            [eventsBtn, usersBtn, videosBtn, activityBtn, tourneyBtn, hallOfFameBtn, tasksBtn].forEach(b => {
+                if (b) b.className = "bg-gray-800 text-gray-400 hover:text-white px-4 py-2 rounded-lg text-xs font-bold transition-colors";
+            });
+
+            if (tab === 'events') {
+                eventsPane.classList.remove('hidden');
+                eventsBtn.className = "bg-red-600 text-white px-4 py-2 rounded-lg text-xs font-bold";
+                populateMultiplierForm();
+            } else if (tab === 'tournaments') {
+                tourneyPane.classList.remove('hidden');
+                tourneyBtn.className = "bg-red-600 text-white px-4 py-2 rounded-lg text-xs font-bold";
+                renderAdminTournamentList();
+            } else if (tab === 'users') {
+                usersPane.classList.remove('hidden');
+                usersBtn.className = "bg-red-600 text-white px-4 py-2 rounded-lg text-xs font-bold";
+                renderAdminUserList();
+            } else if (tab === 'videos') {
+                videosPane.classList.remove('hidden');
+                videosBtn.className = "bg-red-600 text-white px-4 py-2 rounded-lg text-xs font-bold";
+                renderAdminVideoList();
+            } else if (tab === 'activity') {
+                activityPane.classList.remove('hidden');
+                activityBtn.className = "bg-red-600 text-white px-4 py-2 rounded-lg text-xs font-bold";
+                renderAdminActivityLog();
+            } else if (tab === 'tasks') {
+                tasksPane.classList.remove('hidden');
+                tasksBtn.className = "bg-red-600 text-white px-4 py-2 rounded-lg text-xs font-bold";
+                renderAdminTaskList();
+            } else if (tab === 'hall-of-fame') {
+                hallOfFamePane.classList.remove('hidden');
+                hallOfFameBtn.className = "bg-red-600 text-white px-4 py-2 rounded-lg text-xs font-bold";
+                renderAdminHallOfFame();
+            }
+        }
+
+        // Admin: View all members with Search Filter functionality
+        function renderAdminUserList() {
+            const list = document.getElementById('admin-user-list');
+            const searchInput = document.getElementById('admin-user-search');
+            const searchTerm = searchInput ? searchInput.value.toLowerCase() : "";
+            
+            const filteredUsers = users.filter(user => 
+                user.email.toLowerCase().includes(searchTerm) || 
+                user.name.toLowerCase().includes(searchTerm)
+            );
+
+            list.innerHTML = filteredUsers.map((user) => {
+                const originalIndex = users.indexOf(user);
+                return `
+                    <tr class="text-xs">
+                        <td class="px-4 py-3">
+                            <div class="font-bold text-white">${user.name}</div>
+                            <div class="text-gray-500">${user.email}</div>
+                        </td>
+                        <td class="px-4 py-3">
+                            <select onchange="updateUserRole(${originalIndex}, this.value)" class="bg-[#07080c] border border-gray-800 rounded px-2 py-1 text-gray-300 focus:outline-none focus:border-red-500">
+                                ${AVAILABLE_ROLES.map(role => `<option value="${role}" ${user.role === role ? 'selected' : ''}>${role}</option>`).join('')}
+                            </select>
+                        </td>
+                        <td class="px-4 py-3">
+                            <div class="flex items-center space-x-2">
+                                <button onclick="adjustPoints(${originalIndex}, -10)" class="w-6 h-6 bg-gray-800 hover:bg-red-900/40 rounded border border-gray-700 text-gray-400 text-[10px] transition-colors">-</button>
+                                <input type="number" value="${user.points || 0}" onchange="setPoints(${originalIndex}, this.value)" class="w-14 bg-[#07080c] border border-gray-800 rounded px-1 py-0.5 text-center text-white text-[10px] focus:outline-none focus:border-red-500">
+                                <button onclick="adjustPoints(${originalIndex}, 10)" class="w-6 h-6 bg-gray-800 hover:bg-green-900/40 rounded border border-gray-700 text-gray-400 text-[10px] transition-colors">+</button>
+                            </div>
+                        </td>
+                        <td class="px-4 py-3 text-right">
+                            <button onclick="deleteUser(${originalIndex})" class="text-red-500 hover:text-red-400 p-2 transition-colors">
+                                <i class="fas fa-user-minus"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            if (filteredUsers.length === 0) {
+                list.innerHTML = '<tr><td colspan="4" class="px-4 py-10 text-center text-gray-500 italic">No members found matching your search.</td></tr>';
+            }
+        }
+
+        function filterGames() {
+            const searchTerm = document.getElementById('game-search').value.toLowerCase().trim();
+            const cards = document.querySelectorAll('.game-card');
+            
+            cards.forEach(card => {
+                const title = card.querySelector('h3').innerText.toLowerCase();
+                if (title.includes(searchTerm)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Tournament Management Logic
+        let editingTournamentId = null;
+        function postTournament(e) {
+            e.preventDefault();
+            const name = document.getElementById('tourney-name').value.trim();
+            const subtitle = document.getElementById('tourney-subtitle').value.trim();
+            const startTime = document.getElementById('tourney-start-time').value;
+
+            // Validation: Ensure start time is not in the past
+            if (startTime && new Date(startTime) < new Date()) {
+                showToast("Tournament start time cannot be in the past.", "error");
+                return;
+            }
+
+            const submitBtn = document.getElementById('tourney-submit-btn');
+            const originalText = submitBtn.innerHTML;
+
+            const scheduleLabel = document.getElementById('tourney-schedule-label').value.trim() || "Main Event";
+            const rulesText = document.getElementById('tourney-rules').value.trim();
+            const rules = rulesText ? rulesText.split('\n') : [];
+            const imgUrl = document.getElementById('tourney-img-url').value.trim();
+            const imgFile = document.getElementById('tourney-img-file');
+
+            const saveTourney = (banner) => {
+                const id = name.toLowerCase().replace(/\s+/g, '-');
+                const tourneyData = { 
+                    id, name, subtitle, banner, startTime, rules,
+                    schedule: startTime ? [{ time: startTime, event: scheduleLabel }] : []
+                };
+
+                if (editingTournamentId) {
+                    const index = tournamentCards.findIndex(t => t.id === editingTournamentId);
+                    if (index !== -1) tournamentCards[index] = tourneyData;
+                    showToast("Tournament updated!", "success");
+                    cancelTournamentEdit();
+                } else {
+                    tourneyData.isNew = true;
+                    tournamentCards.unshift(tourneyData);
+                    showToast("Tournament card created successfully!", "success");
+                    logAdminActivity("Tournament Cards", "Created Card", name);
+                    e.target.reset();
+                }
+                
+                renderAdminTournamentList();
+                renderGames();
+
+                if (tourneyData.isNew) delete tourneyData.isNew;
+                localStorage.setItem('nlt_tournaments', JSON.stringify(tournamentCards));
+                
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            };
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Processing...';
+
+            if (imgFile.files && imgFile.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (evt) => saveTourney(evt.target.result);
+                reader.readAsDataURL(imgFile.files[0]);
+            } else if (imgUrl) {
+                saveTourney(imgUrl);
+            } else {
+                showToast("Please provide an image URL or upload a file.", "error");
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        }
+
+        function deleteTournament(id) {
+            const tourney = tournamentCards.find(t => t.id === id);
+            const name = tourney ? tourney.name : 'this tournament';
+            
+            const modal = document.getElementById('confirm-modal');
+            const content = document.getElementById('confirm-modal-content');
+            document.getElementById('confirm-modal-text').innerText = `Are you sure you want to delete "${name}"? This action cannot be undone and will remove it from the public view.`;
+            
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+
+            document.getElementById('confirm-execute-btn').onclick = () => {
+                tournamentCards = tournamentCards.filter(t => t.id !== id);
+                localStorage.setItem('nlt_tournaments', JSON.stringify(tournamentCards));
+                renderAdminTournamentList();
+                renderGames();
+                showToast("Tournament card deleted successfully.", "info");
+                closeConfirmModal();
+            };
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            const content = document.getElementById('confirm-modal-content');
+            content.classList.add('scale-95', 'opacity-0');
+            content.classList.remove('scale-100', 'opacity-100');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        }
+
+        function renderAdminTournamentList() {
+            const list = document.getElementById('admin-tournament-list');
+            if (!list) return;
+            list.innerHTML = tournamentCards.map(t => `
+                <div class="flex justify-between items-center bg-[#07080c] border border-gray-800 p-3 rounded-xl ${t.isNew ? 'animate-success-pop' : ''}">
+                    <div class="flex items-center space-x-3 overflow-hidden">
+                        <img src="${t.banner}" class="w-10 h-10 rounded object-cover">
+                        <div>
+                            <p class="text-white font-bold text-xs truncate">${t.name}</p>
+                            <p class="text-gray-500 text-[10px] truncate">${t.startTime ? new Date(t.startTime).toLocaleString() : t.subtitle}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-1 flex-shrink-0">
+                        <button onclick="editTournament('${t.id}')" class="text-blue-500 hover:text-blue-400 p-2"><i class="fas fa-edit"></i></button>
+                        <button onclick="deleteTournament('${t.id}')" class="text-red-500 hover:text-red-400 p-2"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function editTournament(id) {
+            const t = tournamentCards.find(item => item.id === id);
+            if (!t) return;
+
+            editingTournamentId = id;
+            document.getElementById('tourney-name').value = t.name;
+            document.getElementById('tourney-subtitle').value = t.subtitle;
+            document.getElementById('tourney-start-time').value = t.startTime || "";
+            document.getElementById('tourney-schedule-label').value = (t.schedule && t.schedule[0]) ? t.schedule[0].event : "";
+            document.getElementById('tourney-rules').value = (t.rules || []).join('\n');
+            document.getElementById('tourney-img-url').value = t.banner.startsWith('data:') ? "" : t.banner;
+            
+            document.getElementById('tourney-submit-btn').innerText = "Update Tournament Card";
+            document.getElementById('tourney-cancel-btn').classList.remove('hidden');
+            document.getElementById('admin-tournament-management').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function cancelTournamentEdit() {
+            editingTournamentId = null;
+            document.getElementById('tourney-submit-btn').innerText = "Save Tournament Card";
+            document.getElementById('tourney-cancel-btn').classList.add('hidden');
+            document.querySelector('#admin-tournament-management form').reset();
+        }
+
+        function renderGames() {
+            const grid = document.getElementById('games-grid');
+            if (!grid) return;
+            
+            grid.innerHTML = tournamentCards.map(t => `
+                <div onclick="showGameDetails('${t.id}')" class="game-card cursor-pointer bg-[#0f111a] border border-gray-800 rounded-3xl overflow-hidden shadow-2xl group hover:border-red-500/50 transition-all duration-500 transform hover:-translate-y-2 ${t.isNew ? 'animate-success-pop' : ''}">
+                    <div class="h-56 overflow-hidden relative">
+                        <img src="${t.banner}" alt="${t.name}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#0f111a] to-transparent opacity-60"></div>
+                        <div class="absolute top-4 left-4">
+                            <span class="text-[10px] bg-red-600 text-white font-bold px-2 py-1 rounded uppercase tracking-widest">${t.subtitle}</span>
+                        </div>
+                    </div>
+                    <div class="p-8 text-center">
+                        <h3 class="text-2xl font-bold text-white mb-4">${t.name}</h3>
+                        <button class="w-full bg-red-600/10 border border-red-500/30 text-red-500 hover:bg-red-600 hover:text-white py-3 rounded-2xl font-bold transition-all duration-300">View Details</button>
+                    </div>
+                </div>
+            `).join('');
+            if (tournamentCards.length === 0) grid.innerHTML = '<p class="col-span-full text-center py-20 text-gray-500 italic">No tournaments currently available.</p>';
+        }
+
+        let countdownInterval;
+        const GAME_DATA = {
+            'valorant': {
+                title: 'Valorant',
+                banner: 'https://images.unsplash.com/photo-1614027164847-1b2809eb7b9c?auto=format&fit=crop&q=80&w=800',
+                rules: [
+                    '5v5 Standard Competitive Mode format.',
+                    'All agents allowed except newly released agents (2-week global ban).',
+                    'Tactical timeouts: 2 per half (60 seconds each).',
+                    'Strict anti-cheat monitoring active for all participants.'
+                ],
+                schedule: [
+                    { time: '2026-05-20T18:00:00', event: 'Qualifiers Round 1' },
+                    { time: '2026-05-22T20:00:00', event: 'Quarter Finals' },
+                    { time: '2026-05-25T21:00:00', event: 'Grand Finals' }
+                ]
+            },
+            'league of legends': {
+                title: 'League of Legends',
+                banner: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&q=80&w=800',
+                rules: [
+                    '5v5 Summoners Rift - Tournament Draft mode.',
+                    'No pause except for confirmed technical issues.',
+                    'Winners must report scores with screenshots in the dedicated channel.',
+                    'Toxic behavior or griefing results in immediate team disqualification.'
+                ],
+                schedule: [
+                    { time: '2026-06-01T19:00:00', event: 'Group Stage A' },
+                    { time: '2026-06-02T19:00:00', event: 'Group Stage B' },
+                    { time: '2026-06-05T15:00:00', event: 'Semi-Finals' }
+                ]
+            },
+            'counter-strike 2': {
+                title: 'Counter-Strike 2',
+                banner: 'https://images.unsplash.com/photo-1552820728-8b83bb6b773f?auto=format&fit=crop&q=80&w=800',
+                rules: [
+                    'MR12 Standard Settings for all matches.',
+                    'Official Active Duty Map Pool selection.',
+                    'Knife round determines side selection for the first map.',
+                    'External coaching or third-party comms (outside Discord) not permitted.'
+                ],
+                schedule: [
+                    { time: '2026-05-25T21:00:00', event: 'Community Night' },
+                    { time: '2026-06-10T18:00:00', event: 'National Cup - Day 1' },
+                    { time: '2026-06-11T18:00:00', event: 'National Cup - Finals' }
+                ]
+            },
+            'fortnite': {
+                title: 'Fortnite',
+                banner: 'https://mir-s3-cdn-cf.behance.net/project_modules/fs/00f6a5181565623.651e225b9ec3d.jpg',
+                rules: [
+                    'Solos & Duos Battle Royale format.',
+                    'Points based on placement and total eliminations.',
+                    'Custom matchmaking keys provided via Discord 10 mins before start.',
+                    'Teaming or using exploits is strictly prohibited.'
+                ],
+                schedule: [
+                    { time: '2026-05-23T16:00:00', event: 'Weekend Cash Cup' },
+                    { time: '2026-06-15T14:00:00', event: 'Season Finals - Part 1' },
+                    { time: '2026-06-16T14:00:00', event: 'Season Finals - Part 2' }
+                ]
+            }
+        };
+
+        function showGameDetails(gameKey) {
+            // Prioritize dynamic tournament data from admin panel, fallback to static defaults
+            const dynamicCard = tournamentCards.find(t => t.id === gameKey);
+            const staticData = GAME_DATA[gameKey.toLowerCase()] || {};
+            
+            if (!dynamicCard && !staticData.title) return;
+
+            const name = dynamicCard ? dynamicCard.name : staticData.title;
+            const banner = dynamicCard ? dynamicCard.banner : staticData.banner;
+            const rules = (dynamicCard && dynamicCard.rules && dynamicCard.rules.length) 
+                ? dynamicCard.rules : (staticData.rules || []);
+            const schedule = (dynamicCard && dynamicCard.schedule && dynamicCard.schedule.length) 
+                ? dynamicCard.schedule : (staticData.schedule || []);
+            const startTime = dynamicCard ? dynamicCard.startTime : null;
+
+            document.getElementById('modal-game-title').innerText = name;
+            document.getElementById('modal-game-banner').style.backgroundImage = `url(${banner})`;
+            
+            document.getElementById('modal-game-rules').innerHTML = rules.map(r => `
+                <li class="flex items-start">
+                    <i class="fas fa-check text-red-500 text-[10px] mt-1.5 mr-3 flex-shrink-0"></i>
+                    <span class="text-gray-400 font-medium">${r}</span>
+                </li>`).join('');
+
+            // Setup Countdown Timer
+            const now = new Date().getTime();
+            let targetTime = 0;
+            if (startTime) {
+                targetTime = new Date(startTime).getTime();
+            } else if (schedule.length > 0) {
+                const nextMatch = schedule.find(s => new Date(s.time).getTime() > now);
+                if (nextMatch) targetTime = new Date(nextMatch.time).getTime();
+            }
+            
+            const countdownEl = document.getElementById('modal-game-countdown');
+            const displayEl = document.getElementById('countdown-display');
+
+            clearInterval(countdownInterval);
+            if (targetTime > 0) {
+                countdownEl.classList.remove('hidden');
+                const updateTimer = () => {
+                    const currentTime = new Date().getTime();
+                    const diff = targetTime - currentTime;
+                    
+                    if (diff <= 0) {
+                        displayEl.innerText = "MATCH LIVE!";
+                        clearInterval(countdownInterval);
+                        return;
+                    }
+                    
+                    const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+                    const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                    const s = Math.floor((diff % (1000 * 60)) / 1000);
+                    
+                    displayEl.innerText = `${d}d ${h}h ${m}m ${s}s`;
+                };
+                updateTimer();
+                countdownInterval = setInterval(updateTimer, 1000);
+            } else {
+                countdownEl.classList.add('hidden');
+            }
+
+            document.getElementById('modal-game-schedule').innerHTML = schedule.map(s => `
+                <div class="flex justify-between items-center bg-[#07080c] p-4 rounded-xl border border-gray-800/50">
+                    <span class="text-gray-300 font-bold text-xs">${s.event}</span>
+                    <span class="text-red-500 font-mono text-[10px] bg-red-500/10 px-2 py-1 rounded border border-red-500/20">${new Date(s.time).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+                </div>
+            `).join('');
+
+            const modal = document.getElementById('game-modal');
+            const content = document.getElementById('game-modal-content');
+            
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; 
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeGameModal() {
+            const modal = document.getElementById('game-modal');
+            const content = document.getElementById('game-modal-content');
+            clearInterval(countdownInterval);
+            
+            content.classList.add('scale-95', 'opacity-0');
+            content.classList.remove('scale-100', 'opacity-100');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                document.body.style.overflow = '';
+            }, 300);
+        }
+
+        function updateUserRole(index, newRole) {
+            users[index].role = newRole;
+            localStorage.setItem('nlt_users', JSON.stringify(users));
+        }
+
+        function adjustPoints(index, amount) {
+            users[index].points = (users[index].points || 0) + amount;
+            if (users[index].points < 0) users[index].points = 0;
+            localStorage.setItem('nlt_users', JSON.stringify(users));
+            renderAdminUserList();
+        }
+
+        function setPoints(index, value) {
+            users[index].points = parseInt(value) || 0;
+            if (users[index].points < 0) users[index].points = 0;
+            localStorage.setItem('nlt_users', JSON.stringify(users));
+            renderAdminUserList();
+        }
+
+        function deleteUser(index) {
+            if(users[index].email === TARGET_ADMIN_EMAIL) return alert("Root administrator cannot be deleted.");
+            if(!confirm(`Permanent action: Delete ${users[index].name}?`)) return;
+            users.splice(index, 1);
+            localStorage.setItem('nlt_users', JSON.stringify(users));
+            renderAdminUserList();
+        }
+
+        // Community Chat Logic
+        function handleSendMessage(event) {
+            event.preventDefault();
+            if (!currentAuthStatus.loggedIn) {
+                showToast("You must be logged in to chat!", "error");
+                return;
+            }
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            if (!message) return;
+
+            try {
+                const chatMessages = JSON.parse(localStorage.getItem('nlt_chat') || '[]');
+                
+                // We store the email to look up current profile info during render.
+                // This saves massive amounts of space (unlimited messages) and allows profile updates.
+                chatMessages.push({
+                    id: Date.now() + Math.random(),
+                    senderEmail: currentAuthStatus.email,
+                    text: message,
+                    timestamp: new Date().toISOString()
+                });
+
+                // LocalStorage has a limit (~5MB). By not storing avatars here, 
+                // we can store thousands of messages.
+                localStorage.setItem('nlt_chat', JSON.stringify(chatMessages));
+                
+                input.value = '';
+                renderChat();
+            } catch (err) {
+                console.error("Chat storage failed:", err);
+                if (err.name === 'QuotaExceededError') {
+                    showToast("Storage full! Admin needs to clear the chat.", "error");
+                } else {
+                    showToast("Failed to send message.", "error");
+                }
+            }
+        }
+
+        function renderChat() {
+            const container = document.getElementById('chat-messages');
+            if (!container) return;
+            const messages = JSON.parse(localStorage.getItem('nlt_chat') || '[]');
+            
+            const keywords = [
+                "👑 𝔑.𝔏.𝔗", 
+                "⊱𝓕𝓸𝓾𝓷𝓭𝓮𝓻⊱",
+                "⊱𝓞𝔀𝓷𝓮𝓻⊱", 
+                "⊱𝓢𝓤𝓟𝓔𝓡𝓥𝓘𝓢𝓞𝓡⊱", 
+                "⊱HighRank⊱", 
+                "⊱𝓒𝓗𝓘𝓔𝓕 𝓓𝓔𝓥𝓔𝓛"
+            ];
+
+            container.innerHTML = messages.map(msg => {
+                // Look up user details from global memory for the most up-to-date profile
+                const chatUser = users.find(u => u.email === msg.senderEmail) || { 
+                    name: msg.sender || 'Unknown User', 
+                    role: msg.role || 'player', 
+                    avatar: msg.avatar || null 
+                };
+
+                const isSpecial = keywords.some(k => (chatUser.role || "").includes(k));
+                const deleteBtn = isAdmin(currentAuthStatus.role) ? `
+                    <button onclick="deleteChatMessage(${msg.id})" class="ml-auto text-gray-600 hover:text-red-500 transition-colors" title="Delete Message">
+                        <i class="fas fa-trash-can text-[10px]"></i>
+                    </button>
+                ` : '';
+
+                return `
+                    <div class="flex items-start gap-3 w-full ${isSpecial ? 'special-chat-msg p-3 rounded-xl border border-red-500/20' : ''}">
+                        <div class="w-10 h-10 rounded-lg bg-gray-800 flex-shrink-0 flex items-center justify-center text-xs font-bold overflow-hidden" 
+                             ${chatUser.avatar ? `style="background-image: url(${chatUser.avatar}); background-size: cover; background-position: center;"` : ''}>
+                            ${chatUser.avatar ? '' : chatUser.name.substring(0, 2).toUpperCase()}
+                        </div>
+                        <div class="flex flex-col flex-grow">
+                            <div class="flex items-center gap-2 w-full">
+                                <span class="text-xs font-bold ${isSpecial ? 'text-red-500' : 'text-gray-400'}">${chatUser.name}</span>
+                                <span class="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded border border-gray-800 bg-gray-900 text-gray-500">${chatUser.role}</span>
+                                <span class="text-[9px] text-gray-600">${new Date(msg.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+                                ${deleteBtn}
+                            </div>
+                            <p class="text-sm mt-1 ${isSpecial ? 'special-text font-bold' : 'text-gray-300'}">${msg.text}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Visibility Toggle Core
+        function togglePasswordVisibility(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        // Handles Player Login and Registration
+        function handlePlayerAuth(event, type) {
+            event.preventDefault();
+            const errorElement = document.getElementById('player-auth-error');
+            errorElement.classList.add('hidden');
+
+            if (type === 'register') {
+                const email = document.getElementById('player-register-email').value.trim();
+                const password = document.getElementById('player-register-password').value;
+
+                if (password.length < 6) {
+                    errorElement.innerText = "Password must be at least 6 characters long.";
+                    errorElement.classList.remove('hidden');
+                    return;
+                }
+
+                if (users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
+                    errorElement.innerText = "An account with this email already exists.";
+                    errorElement.classList.remove('hidden');
+                    return;
+                }
+
+                users.push({ email, password, role: 'player', name: email.split('@')[0], points: 0, history: [], hasReceivedLoginPoints: false, hasJoinedDiscord: false });
+                localStorage.setItem('nlt_users', JSON.stringify(users));
+                
+                // Automated Welcome Message
+                const chatMessages = JSON.parse(localStorage.getItem('nlt_chat') || '[]');
+                chatMessages.push({
+                    id: Date.now() + Math.random(),
+                    senderEmail: 'system@nlt.tn',
+                    text: `Welcome our newest member, ${email.split('@')[0]}! 🎉`,
+                    timestamp: new Date().toISOString()
+                });
+                localStorage.setItem('nlt_chat', JSON.stringify(chatMessages));
+
+                showToast('Registration successful! You can now log in.', 'success');
+                togglePlayerAuthMode('login');
+            } else {
+                const email = document.getElementById('player-login-email').value.trim();
+                const password = document.getElementById('player-login-password').value;
+                let user = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === password);
+
+                if (!user) {
+                    errorElement.innerText = "Invalid email or password.";
+                    errorElement.classList.remove('hidden');
+                    return;
+                }
+                
+                // Migrate history for old users
+                if(!user.history) user.history = [];
+
+                // Award login points if not already received
+                if (!user.hasReceivedLoginPoints) {
+                    const multiplier = getActiveMultiplier();
+                    const reward = 50 * multiplier;
+                    const oldPoints = user.points || 0;
+                    
+                    user.points = oldPoints + reward;
+                    user.history.unshift({
+                        date: new Date().toISOString(), 
+                        amount: reward, 
+                        reason: `Daily Login Reward ${multiplier > 1 ? `(${multiplier}x Event)` : ''}`
+                    });
+                    user.hasReceivedLoginPoints = true;
+                    checkTierUpgrade(user, oldPoints, user.points);
+                    localStorage.setItem('nlt_users', JSON.stringify(users));
+                    alert(`Welcome back! You've earned ${reward} league points for your daily login.${multiplier > 1 ? ` (Seasonal Bonus Active!)` : ''}`);
+                }
+
+                currentAuthStatus = { loggedIn: true, role: user.role, name: user.name, email: user.email };
+                localStorage.setItem('nlt_auth_status', JSON.stringify(currentAuthStatus));
+                updateNavbarState();
+                alert(`Welcome back, ${user.name}!`);
+                navigateTo('home');
+            }
+        }
+
+        // Authentication Process Logic Handler for Administration Form
+        function handleAuthEngine(event) {
+            event.preventDefault();
+            const emailInput = document.getElementById('auth-email').value.trim();
+            const passwordInput = document.getElementById('auth-password').value;
+            const errorElement = document.getElementById('login-error');
+
+            errorElement.classList.add('hidden');
+
+            // Verification Gate mapping configuration check
+            if (emailInput.toLowerCase() === TARGET_ADMIN_EMAIL.toLowerCase() && passwordInput === TARGET_ADMIN_PASSWORD) {
+                currentAuthStatus = { loggedIn: true, role: 'admin', name: 'System Administrator', email: TARGET_ADMIN_EMAIL };
+                localStorage.setItem('nlt_auth_status', JSON.stringify(currentAuthStatus));
+                updateNavbarState();
+                navigateTo('admin-dashboard');
+                document.getElementById('auth-form').reset();
+            } else {
+                errorElement.innerText = "Authorized administration permissions mismatch or credentials error.";
+                errorElement.classList.remove('hidden');
+            }
+        }
+
+        // Dynamically adjusts Navbar display depending on who logs in
+        function updateNavbarState() {
+            const authZone = document.getElementById('auth-nav-zone');
+            if (currentAuthStatus.loggedIn) {
+                if (isAdmin(currentAuthStatus.role)) {
+                    document.getElementById('nav-profile-link').classList.remove('hidden');
+                    authZone.innerHTML = `
+                        <div class="flex items-center space-x-2">
+                            <button onclick="navigateTo('admin-dashboard')" class="bg-red-600/10 border border-red-500/30 text-red-400 text-xs font-bold px-3 py-1.5 rounded-lg">
+                                <i class="fas fa-user-shield mr-1"></i> Panel
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    document.getElementById('nav-profile-link').classList.remove('hidden');
+                    authZone.innerHTML = `
+                        <div class="flex items-center space-x-3">
+                            <span class="text-xs font-semibold text-gray-400"><i class="far fa-user text-red-500 mr-1"></i> Active</span>
+                            <button onclick="handleLogout()" class="text-xs text-gray-500 hover:text-white transition-colors">Logout</button>
+                        </div>
+                    `;
+                }
+            } else {
+                document.getElementById('nav-profile-link').classList.add('hidden');
+                authZone.innerHTML = `
+                    <button onclick="navigateTo('login-page')" class="text-sm font-bold text-gray-400 hover:text-white px-4 py-2 transition-colors">
+                        <i class="fas fa-sign-in-alt mr-2"></i>Login
+                    </button>
+                `;
+            }
+        }
+
+        // Points Logic: Discord Join
+        function handleJoinDiscord() {
+            if (currentAuthStatus.loggedIn) {
+                const user = users.find(u => u.email === currentAuthStatus.email);
+                if (user && !user.hasJoinedDiscord) {
+                    const multiplier = getActiveMultiplier();
+                    const reward = 50 * multiplier;
+                    if(!user.history) user.history = [];
+                    
+                    const oldPoints = user.points || 0;
+                    user.points = oldPoints + reward;
+                    user.history.unshift({
+                        date: new Date().toISOString(), 
+                        amount: reward, 
+                        reason: `Community Discord Join ${multiplier > 1 ? `(${multiplier}x Event)` : ''}`
+                    });
+                    user.hasJoinedDiscord = true;
+                    checkTierUpgrade(user, oldPoints, user.points);
+                    localStorage.setItem('nlt_users', JSON.stringify(users));
+                    alert(`Tournament Points Updated! +${reward} for joining our community.`);
+                }
+            }
+            window.open("https://discord.gg/SAkjRXAp", "_blank");
+        }
+
+        function getActiveMultiplier() {
+            const now = new Date();
+            const end = new Date(EVENT_CONFIG.endTime);
+            if (EVENT_CONFIG.active && now < end) {
+                return EVENT_CONFIG.multiplier;
+            }
+            return 1;
+        }
+
+        function checkEventMultiplier() {
+            const mult = getActiveMultiplier();
+            const navBadge = document.getElementById('event-multiplier-nav');
+            const heroBadge = document.getElementById('hero-multiplier-badge');
+            const label = document.getElementById('multiplier-label');
+            const heroSeasonBadge = document.getElementById('hero-current-season');
+            const navVal = document.getElementById('nav-multiplier-value');
+            const countdownDisplay = document.getElementById('hero-countdown-timer');
+
+            if (multiplierCountdownInterval) clearInterval(multiplierCountdownInterval);
+
+            if (mult > 1) {
+                if (navBadge) navBadge.classList.remove('hidden');
+                if (heroBadge) heroBadge.classList.remove('hidden');
+                if (heroSeasonBadge) heroSeasonBadge.classList.remove('hidden'); // Ensure season badge is visible with multiplier
+                if (label) label.innerText = `${EVENT_CONFIG.label} (x${mult})`;
+                if (navVal) navVal.innerText = mult;
+
+                if (countdownDisplay) {
+                    const targetDate = new Date(EVENT_CONFIG.endTime).getTime();
+                    const updateTimer = () => {
+                        const now = new Date().getTime();
+                        const diff = targetDate - now;
+
+                        if (diff <= 0) {
+                            clearInterval(multiplierCountdownInterval);
+                            checkEventMultiplier(); // Refresh UI to hide badges
+                            return;
+                        }
+
+                        const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+                        const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                        const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                        const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+                        countdownDisplay.innerText = `${d}d ${h}h ${m}m ${s}s`;
+                    };
+                    updateTimer();
+                    multiplierCountdownInterval = setInterval(updateTimer, 1000);
+                }
+            } else {
+                if (navBadge) navBadge.classList.add('hidden');
+                if (heroSeasonBadge) heroSeasonBadge.classList.add('hidden'); // Hide season badge if no multiplier
+                if (heroBadge) heroBadge.classList.add('hidden');
+            }
+        }
+
+        function updateEventMultiplier(e) {
+            e.preventDefault();
+            EVENT_CONFIG = {
+                active: document.getElementById('admin-mult-active').checked,
+                multiplier: parseFloat(document.getElementById('admin-mult-value').value),
+                label: document.getElementById('admin-mult-label').value.trim(),
+                endTime: document.getElementById('admin-mult-endtime').value
+            };
+            localStorage.setItem('nlt_event_config', JSON.stringify(EVENT_CONFIG));
+            checkEventMultiplier();
+            showToast("System Multiplier Updated!", "success");
+            logAdminActivity("System Terminal", "Configuration Adjusted", `${EVENT_CONFIG.label} (x${EVENT_CONFIG.multiplier})`);
+        }
+
+        function populateMultiplierForm() {
+            document.getElementById('admin-mult-active').checked = EVENT_CONFIG.active;
+            document.getElementById('admin-mult-value').value = EVENT_CONFIG.multiplier;
+            document.getElementById('admin-mult-label').value = EVENT_CONFIG.label;
+            document.getElementById('admin-mult-endtime').value = EVENT_CONFIG.endTime;
+        }
+
+        // Redeem Code Section (kept as requested)
+        function handleRedeemCode() {
+            if (!currentAuthStatus.loggedIn) {
+                showToast("Terminal Login Required: Please authenticate to redeem codes.", "error");
+                navigateTo('login-page');
+                return;
+            }
+            const input = document.getElementById('redeem-input');
+            const code = input.value.trim().toUpperCase();
+            if (!code) return;
+
+            const user = users.find(u => u.email === currentAuthStatus.email);
+            if (!user) return;
+
+            if ((user.history || []).some(h => h.reason === `Promo Code: ${code}`)) {
+                showToast("Sequence Denied: Code has already been utilized by this account.", "error");
+                return;
+            }
+
+            if (REDEEM_CODES[code]) {
+                const amount = REDEEM_CODES[code];
+                const oldPoints = user.points || 0;
+                user.points = oldPoints + amount;
+                if(!user.history) user.history = [];
+                user.history.unshift({
+                    date: new Date().toISOString(),
+                    amount: amount,
+                    reason: `Promo Code: ${code}`
+                });
+                
+                checkTierUpgrade(user, oldPoints, user.points);
+                localStorage.setItem('nlt_users', JSON.stringify(users));
+                
+                showToast(`Access Granted: +${amount} LP successfully credited.`, "success");
+                input.value = '';
+                renderShop();
+                if (currentAuthStatus.email === user.email) renderProfile();
+            } else {
+                showToast("Invalid Terminal Sequence: Please verify the code and try again.", "error");
+            }
+        }
+
+        function triggerConfetti() {
+            const colors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6'];
+            for (let i = 0; i < 75; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'fixed pointer-events-none z-[9999]';
+                confetti.style.width = Math.random() * 8 + 4 + 'px';
+                confetti.style.height = Math.random() * 8 + 4 + 'px';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = '-10px';
+                confetti.style.borderRadius = '2px';
+                document.body.appendChild(confetti);
+
+                confetti.animate([
+                    { transform: `translate3d(0, 0, 0) rotate(0deg)`, opacity: 1 },
+                    { transform: `translate3d(${(Math.random() - 0.5) * 300}px, 100vh, 0) rotate(${Math.random() * 720}deg)`, opacity: 0 }
+                ], {
+                    duration: Math.random() * 2000 + 2000,
+                    easing: 'cubic-bezier(0, .9, .57, 1)'
+                }).onfinish = () => confetti.remove();
+            }
+        }
+
+        // SHOP_ITEMS and renderShop/buyItem functions removed as requested.
+        // Only Promotional Rewards (Redeem Code) section remains.
+        function renderShop() {
+            // No shop items to render, only the redeem code section is visible in HTML.
+        }
+
+        function logAdminActivity(target, action, details) {
+            const admin = currentAuthStatus.name || "System";
+            const entry = {
+                admin,
+                target,
+                action,
+                details,
+                date: new Date().toISOString()
+            };
+            adminActivityLog.unshift(entry);
+            localStorage.setItem('nlt_admin_activity', JSON.stringify(adminActivityLog));
+        }
+
+        // Tier Calculation Logic
+        function getTier(points) {
+            if (points >= 250) return { name: 'Gold', class: 'bg-yellow-500/10 border-yellow-500/30 text-yellow-500' };
+            if (points >= 100) return { name: 'Silver', class: 'bg-slate-300/10 border-slate-300/30 text-slate-300' };
+            return { name: 'Bronze', class: 'bg-orange-400/10 border-orange-400/30 text-orange-400' };
+        }
+
+        function checkTierUpgrade(user, oldPoints, newPoints) {
+            const oldTier = getTier(oldPoints).name;
+            const newTier = getTier(newPoints).name;
+            const tiers = ["Bronze", "Silver", "Gold"];
+            if (tiers.indexOf(newTier) > tiers.indexOf(oldTier)) {
+                showToast(`TIER UP! ${user.name} has reached ${newTier} rank!`, "success");
+                if (newTier === "Gold") triggerConfetti();
+            }
+        }
+
+        // Leaderboard Rendering
+        function renderRankings() {
+            const tbody = document.getElementById('rankings-table-body');
+            if (!tbody) return;
+
+            const searchInput = document.getElementById('ranking-search');
+            const searchTerm = searchInput ? searchInput.value.toLowerCase().trim() : "";
+
+            // Sort users by points descending
+            const sortedPlayers = [...users]
+                .filter(u => !isAdmin(u.role))
+                .sort((a, b) => (b.points || 0) - (a.points || 0))
+                .filter(u => u.name.toLowerCase().includes(searchTerm));
+
+            tbody.innerHTML = sortedPlayers.map((player, index) => {
+                const tier = getTier(player.points || 0);
+                const isTop3 = index < 3;
+
+                let medalHtml = '';
+                if (index === 0) medalHtml = '<i class="fas fa-medal text-yellow-400 ml-2" title="Champion"></i>';
+                else if (index === 1) medalHtml = '<i class="fas fa-medal text-gray-300 ml-2" title="Runner-up"></i>';
+                else if (index === 2) medalHtml = '<i class="fas fa-medal text-orange-400 ml-2" title="Third Place"></i>';
+
+                return `
+                    <tr class="hover:bg-white/5 transition-colors group animate-row-fade" style="animation-delay: ${index * 0.05}s">
+                        <td class="px-6 py-5">
+                            <span class="text-sm font-bold ${isTop3 ? 'text-red-500' : 'text-gray-500'}">#${index + 1}</span>
+                        </td>
+                        <td class="px-6 py-5">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 rounded-lg bg-gray-800 border border-gray-700 flex items-center justify-center text-xs font-bold text-white uppercase group-hover:border-red-500/50 transition-colors">
+                                    ${player.name.substring(0, 2)}
+                                </div>
+                                <div class="flex flex-col">
+                                    <div class="flex items-center">
+                                        <span class="text-sm font-bold text-white">${player.name}</span>
+                                        ${medalHtml}
+                                    </div>
+                                    <span class="text-[10px] text-gray-500 uppercase tracking-widest">${player.role}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-5 text-center">
+                            <span class="text-[10px] font-black uppercase px-3 py-1 rounded-md border ${tier.class} tracking-tighter">
+                                ${tier.name}
+                            </span>
+                        </td>
+                        <td class="px-6 py-5 text-right font-mono text-sm font-bold text-gray-300">
+                            ${player.points || 0} <span class="text-[10px] text-gray-600">LP</span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            if (sortedPlayers.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-12 text-center text-gray-600 italic">No league statistics registered yet.</td></tr>';
+            }
+        }
+
+        function resetLeaderboardSeason() {
+            const seasonName = document.getElementById('admin-season-input').value.trim();
+            if (!seasonName) {
+                showToast("Terminal Error: Please provide a valid season identifier.", "error");
+                return;
+            }
+
+            const passwordConfirm = prompt("CRITICAL ACTION: Enter Administrator Password to authorize season reset and archival:");
+            if (passwordConfirm !== TARGET_ADMIN_PASSWORD) {
+                if (passwordConfirm !== null) showToast("Access Denied: Invalid authorization password.", "error");
+                return;
+            }
+
+            if (!confirm(`SECURITY WARNING: You are about to archive all current player rankings as "${seasonName}" and reset all LP to zero. This operation is permanent. Proceed?`)) return;
+
+            // 1. Archive current player rankings
+            const currentSeasonName = localStorage.getItem('nlt_current_season_name') || 'Unnamed Season';
+            const currentRankings = users
+                .filter(u => !isAdmin(u.role))
+                .sort((a, b) => (b.points || 0) - (a.points || 0))
+                .map(u => ({ name: u.name, email: u.email, points: u.points || 0, role: u.role }));
+
+            const seasonArchives = JSON.parse(localStorage.getItem('nlt_season_archives') || '[]');
+            seasonArchives.unshift({
+                season: seasonName,
+                date: new Date().toISOString(),
+                rankings: currentRankings
+            });
+            localStorage.setItem('nlt_season_archives', JSON.stringify(seasonArchives));
+
+            // 2. Reset Player Points and update history
+            users.forEach(u => {
+                if (!isAdmin(u.role)) {
+                    u.points = 0;
+                    if (!u.history) u.history = [];
+                    u.history.unshift({ date: new Date().toISOString(), amount: 0, reason: `New Season Start: ${seasonName}` });
+                }
+            });
+
+            // Update current season name for display
+            localStorage.setItem('nlt_current_season_name', seasonName);
+
+            localStorage.setItem('nlt_users', JSON.stringify(users));
+            showToast(`Success: Leaderboard reset and archived as ${seasonName}.`, "success");
+            logAdminActivity("Global Leaderboard", "Season Reset", `Archived: ${seasonName}`);
+            
+            document.getElementById('admin-season-input').value = '';
+            renderAdminUserList();
+            updateHomeStats();
+            updateSeasonDisplay(); // Update home page season display
+            if (document.getElementById('view-rankings').classList.contains('active')) renderRankings();
+        }
+
+        function renderHallOfFame() {
+            const container = document.getElementById('archives-container');
+            if (!container) return;
+            const archives = JSON.parse(localStorage.getItem('nlt_season_archives') || '[]');
+
+            if (archives.length === 0) {
+                container.innerHTML = '<p class="col-span-full text-center py-20 text-gray-500 italic">No archived seasons found. History is waiting to be written.</p>';
+                return;
+            }
+
+            container.innerHTML = archives.map((archive, arcIdx) => {
+                const top3 = archive.rankings.slice(0, 3);
+                return `
+                    <div class="bg-[#0f111a]/90 backdrop-blur-md border border-gray-800 p-8 rounded-3xl glow-effect animate-row-fade" style="animation-delay: ${arcIdx * 0.1}s">
+                        <div class="flex justify-between items-start mb-6">
+                            <div>
+                                <h3 class="text-2xl font-black text-white uppercase tracking-tighter">${archive.season}</h3>
+                                <p class="text-[10px] text-gray-500 uppercase font-bold tracking-widest mt-1">Concluded: ${new Date(archive.date).toLocaleDateString()}</p>
+                            </div>
+                            <div class="w-12 h-12 bg-red-500/10 rounded-xl flex items-center justify-center border border-red-500/20">
+                                <i class="fas fa-trophy text-red-500 text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <h4 class="text-xs font-bold text-gray-400 uppercase tracking-widest border-b border-gray-800 pb-2">Top Performers</h4>
+                            ${top3.map((player, idx) => `
+                                <div class="flex justify-between items-center">
+                                    <div class="flex items-center gap-3">
+                                        <span class="text-xs font-bold ${idx === 0 ? 'text-yellow-400' : idx === 1 ? 'text-gray-300' : 'text-orange-400'}">#${idx + 1}</span>
+                                        <span class="text-sm font-bold text-white">${player.name}</span>
+                                    </div>
+                                    <span class="text-xs font-mono text-gray-400 font-bold">${player.points} LP</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAdminHallOfFame() {
+            const list = document.getElementById('admin-hall-of-fame-list');
+            if (!list) return;
+            const archives = JSON.parse(localStorage.getItem('nlt_season_archives') || '[]');
+
+            list.innerHTML = archives.map((archive, index) => `
+                <div class="flex justify-between items-center bg-[#07080c] border border-gray-800 p-3 rounded-xl">
+                    <div>
+                        <p class="text-white font-bold text-xs uppercase">${archive.season}</p>
+                        <p class="text-gray-500 text-[10px]">Archived on: ${new Date(archive.date).toLocaleString()}</p>
+                    </div>
+                    <button onclick="deleteSeasonArchive(${index})" class="text-red-500 hover:text-red-400 p-2"><i class="fas fa-trash"></i></button>
+                </div>
+            `).join('');
+
+            if (archives.length === 0) {
+                list.innerHTML = '<p class="text-xs text-gray-600 italic py-4 text-center">No archived seasons found.</p>';
+            }
+        }
+
+        function deleteSeasonArchive(index) {
+            const archives = JSON.parse(localStorage.getItem('nlt_season_archives') || '[]');
+            if (!confirm(`Are you sure you want to permanently delete the archive for "${archives[index].season}"?`)) return;
+            
+            const seasonName = archives[index].season;
+            archives.splice(index, 1);
+            localStorage.setItem('nlt_season_archives', JSON.stringify(archives));
+            renderAdminHallOfFame();
+            showToast(`Season archive "${seasonName}" deleted.`, "info");
+            logAdminActivity("Hall of Fame", "Archive Deleted", seasonName);
+        }
+
+        function postAdminTask(e) {
+            e.preventDefault();
+            const name = document.getElementById('admin-task-name').value.trim();
+            const points = parseInt(document.getElementById('admin-task-points').value);
+            const type = document.getElementById('admin-task-type').value;
+
+            const taskIcons = {
+                'DISCORD': 'fa-discord',
+                'AVATAR': 'fa-user-circle',
+                'VIDEO': 'fa-video',
+                'LOGIN': 'fa-calendar-day'
+            };
+
+            const newTask = {
+                id: 'task-' + Date.now(),
+                name,
+                points,
+                type,
+                icon: taskIcons[type] || 'fa-tasks',
+                desc: `Automatically verified via ${type.toLowerCase()} check.`
+            };
+
+            dynamicTasks.unshift(newTask);
+            localStorage.setItem('nlt_dynamic_tasks', JSON.stringify(dynamicTasks));
+            e.target.reset();
+            renderAdminTaskList();
+            showToast("New verifiable task added to the system.", "success");
+        }
+
+        function renderAdminTaskList() {
+            const list = document.getElementById('admin-tasks-list');
+            if (!list) return;
+            list.innerHTML = dynamicTasks.map((t, idx) => `
+                <div class="flex justify-between items-center bg-[#07080c] border border-gray-800 p-3 rounded-xl">
+                    <div class="flex items-center gap-3">
+                        <i class="fas ${t.icon} text-red-500"></i>
+                        <div>
+                            <p class="text-white font-bold text-xs uppercase">${t.name} (${t.points} LP)</p>
+                            <p class="text-gray-500 text-[10px]">Logic: ${t.type}</p>
+                        </div>
+                    </div>
+                    <button onclick="deleteTask(${idx})" class="text-red-500 hover:text-red-400 p-2"><i class="fas fa-trash"></i></button>
+                </div>
+            `).join('');
+        }
+
+        function deleteTask(idx) {
+            if(!confirm("Remove this task from the community?")) return;
+            dynamicTasks.splice(idx, 1);
+            localStorage.setItem('nlt_dynamic_tasks', JSON.stringify(dynamicTasks));
+            renderAdminTaskList();
+        }
+
+        function renderTasks() {
+            const grid = document.getElementById('tasks-grid');
+            if (!grid) return;
+
+            if (!currentAuthStatus.loggedIn) {
+                grid.innerHTML = '<p class="col-span-full text-center py-20 text-gray-500 italic">Login to view and complete tasks.</p>';
+                return;
+            }
+
+            const user = users.find(u => u.email === currentAuthStatus.email);
+            if (!user) {
+                grid.innerHTML = '<p class="col-span-full text-center py-20 text-gray-500 italic">User data not found.</p>';
+                return;
+            }
+
+            if (!user.completedTasks) user.completedTasks = [];
+
+            grid.innerHTML = dynamicTasks.map(task => {
+                const isCompleted = user.completedTasks.includes(task.id);
+                return `
+                    <div class="bg-[#0f111a] border ${isCompleted ? 'border-green-500/50' : 'border-gray-800'} rounded-2xl p-6 flex flex-col items-center text-center">
+                        <div class="w-16 h-16 ${isCompleted ? 'bg-green-500/10' : 'bg-red-500/10'} rounded-xl flex items-center justify-center mb-4 border ${isCompleted ? 'border-green-500/20' : 'border-red-500/20'}">
+                            <i class="fas ${task.icon} ${isCompleted ? 'text-green-500' : 'text-red-500'} text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">${task.name}</h3>
+                        <p class="text-gray-400 text-sm mb-4">${task.desc}</p>
+                        <div class="mt-auto w-full">
+                            <div class="text-2xl font-black text-white mb-4">${task.points} <span class="text-red-500 text-base italic">LP</span></div>
+                            <button ${isCompleted ? 'disabled' : ''} onclick="completeTask('${task.id}')" class="w-full ${isCompleted ? 'bg-gray-700 text-gray-400 cursor-not-allowed' : 'bg-red-600 hover:bg-red-700 text-white'} font-bold py-3 rounded-xl transition-all">
+                                ${isCompleted ? '<i class="fas fa-check mr-2"></i>Completed' : '<i class="fas fa-shield-check mr-2"></i>Verify & Claim'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function completeTask(taskId) {
+            if (!currentAuthStatus.loggedIn) {
+                showToast("Terminal Login Required: Please authenticate to complete tasks.", "error");
+                navigateTo('login-page');
+                return;
+            }
+
+            const user = users.find(u => u.email === currentAuthStatus.email);
+            if (!user) return;
+
+            if (!user.completedTasks) user.completedTasks = [];
+
+            if (user.completedTasks.includes(taskId)) {
+                showToast("Task already completed!", "info");
+                return;
+            }
+
+            const task = dynamicTasks.find(t => t.id === taskId);
+            if (!task) return;
+
+            // Verification Logic Engine
+            let isVerified = false;
+            if (task.type === 'DISCORD') isVerified = user.hasJoinedDiscord;
+            else if (task.type === 'AVATAR') isVerified = !!user.avatar;
+            else if (task.type === 'VIDEO') isVerified = communityVideos.some(v => v.postedBy === user.name);
+            else if (task.type === 'LOGIN') isVerified = user.hasReceivedLoginPoints;
+
+            if (!isVerified) {
+                showToast(`Verification Failed: You have not completed the requirements for ${task.name} yet.`, "error");
+                return;
+            }
+
+            const oldPoints = user.points || 0;
+            user.points = oldPoints + task.points;
+            user.completedTasks.push(taskId);
+
+            if (!user.history) user.history = [];
+            user.history.unshift({
+                date: new Date().toISOString(),
+                amount: task.points,
+                reason: `Task Completion: ${task.name}`
+            });
+
+            checkTierUpgrade(user, oldPoints, user.points);
+            localStorage.setItem('nlt_users', JSON.stringify(users));
+            showToast(`Task "${task.name}" completed! +${task.points} LP.`, "success");
+            renderTasks();
+            if (currentAuthStatus.email === user.email) renderProfile();
+        }
+
+        function renderAdminActivityLog() {
+            const list = document.getElementById('admin-activity-list');
+            if (!list) return;
+
+            list.innerHTML = adminActivityLog.map(log => `
+                <tr class="text-xs">
+                    <td class="px-4 py-3">
+                        <div class="font-bold text-white">${log.admin}</div>
+                    </td>
+                    <td class="px-4 py-3">
+                        <div class="text-gray-300 font-semibold">${log.target}</div>
+                    </td>
+                    <td class="px-4 py-3">
+                        <span class="text-red-400 font-bold">${log.action}</span>
+                        <span class="text-gray-500 ml-1">(${log.details})</span>
+                    </td>
+                    <td class="px-4 py-3 text-right text-gray-500">
+                        ${new Date(log.date).toLocaleString()}
+                    </td>
+                </tr>
+            `).join('');
+
+            if (adminActivityLog.length === 0) {
+                list.innerHTML = '<tr><td colspan="4" class="px-4 py-10 text-center text-gray-500 italic">No activity logs recorded.</td></tr>';
+            }
+        }
+
+        function updateHomeStats() {
+            if (!document.getElementById('stat-players')) return;
+            document.getElementById('stat-players').innerText = users.filter(u => !isAdmin(u.role)).length;
+            document.getElementById('stat-matches').innerText = Math.floor(users.length * 1.5);
+            document.getElementById('stat-events').innerText = customEventsMemory.length;
+            document.getElementById('stat-points').innerText = users.reduce((sum, u) => sum + (u.points || 0), 0);
+        }
+
+        function clearAdminActivityLog() {
+            if (!confirm("Are you sure you want to permanently clear all activity logs? This action cannot be undone.")) return;
+            adminActivityLog = [];
+            localStorage.setItem('nlt_admin_activity', JSON.stringify(adminActivityLog));
+            renderAdminActivityLog();
+            showToast("Activity logs cleared successfully.", "success");
+        }
+
+        function clearChat() {
+            if (!isAdmin(currentAuthStatus.role)) return;
+            if (!confirm("CRITICAL ACTION: Are you sure you want to permanently delete all messages from the community chat? This cannot be undone.")) return;
+            
+            localStorage.removeItem('nlt_chat');
+            logAdminActivity('Global Chat', 'Chat Purge', 'Admin cleared message history');
+            renderChat(); // Refresh chat view if open
+            showToast("Community chat has been successfully cleared.", "success");
+        }
+
+        function deleteChatMessage(msgId) {
+            if (!isAdmin(currentAuthStatus.role)) return;
+            
+            let chatMessages = JSON.parse(localStorage.getItem('nlt_chat') || '[]');
+            const msgIndex = chatMessages.findIndex(m => m.id === msgId);
+            
+            if (msgIndex !== -1) {
+                const msgToDelete = chatMessages[msgIndex];
+                if (!confirm(`Delete message from ${msgToDelete.senderEmail}?`)) return;
+                
+                chatMessages.splice(msgIndex, 1);
+                localStorage.setItem('nlt_chat', JSON.stringify(chatMessages));
+                logAdminActivity(msgToDelete.senderEmail, 'Message Deletion', 'Removed individual chat message');
+                renderChat();
+                showToast("Message removed by administrator.", "info");
+            }
+        }
+
+        function renderProfile() {
+            if (!currentAuthStatus.loggedIn) return navigateTo('login-page');
+            
+            const user = users.find(u => u.email === currentAuthStatus.email);
+            if (!user) return;
+
+            // Calculate Rank
+            const sorted = [...users].filter(u => !isAdmin(u.role)).sort((a, b) => (b.points || 0) - (a.points || 0));
+            const rank = sorted.findIndex(u => u.email === user.email) + 1;
+            const tier = getTier(user.points || 0);
+
+            const avatarEl = document.getElementById('profile-avatar');
+            if (user.avatar) {
+                avatarEl.style.backgroundImage = `url(${user.avatar})`;
+                avatarEl.style.backgroundSize = 'cover';
+                avatarEl.style.backgroundPosition = 'center';
+                avatarEl.innerText = '';
+            } else {
+                avatarEl.style.backgroundImage = 'none';
+                avatarEl.innerText = user.name.substring(0, 2).toUpperCase();
+            }
+
+            document.getElementById('profile-name').innerText = user.name;
+            document.getElementById('profile-role').innerText = user.role;
+            
+            const tierEl = document.getElementById('profile-tier');
+            tierEl.innerText = tier.name;
+            tierEl.className = `text-[10px] font-bold uppercase px-3 py-1 rounded-md border tracking-widest ${tier.class}`;
+            
+            document.getElementById('profile-rank').innerText = rank > 0 ? `Global Rank: #${rank}` : 'Unranked';
+            document.getElementById('profile-points').innerHTML = `${user.points || 0}<span class="text-red-500 ml-2 text-xl italic">LP</span>`;
+
+            // Seasonal Achievement Badge Logic
+            const archives = JSON.parse(localStorage.getItem('nlt_season_archives') || '[]');
+            const badgeContainer = document.getElementById('profile-badges');
+            if (badgeContainer) {
+                const badges = [];
+                archives.forEach(archive => {
+                    const top3 = archive.rankings.slice(0, 3);
+                    const userRankIdx = top3.findIndex(r => r.email === user.email);
+                    
+                    if (userRankIdx !== -1) {
+                        const rankNum = userRankIdx + 1;
+                        let config = {};
+                        
+                        // Define badge styles based on rank
+                        if (rankNum === 1) config = { label: 'Champion', color: 'border-yellow-500/40 bg-yellow-500/10 text-yellow-500', icon: 'fa-crown' };
+                        else if (rankNum === 2) config = { label: 'Finalist', color: 'border-slate-300/40 bg-slate-300/10 text-slate-300', icon: 'fa-medal' };
+                        else if (rankNum === 3) config = { label: 'Elite', color: 'border-orange-500/40 bg-orange-500/10 text-orange-500', icon: 'fa-medal' };
+
+                        badges.push(`
+                            <div class="flex items-center gap-1.5 px-3 py-1 rounded-lg border ${config.color} text-[9px] font-black uppercase tracking-tighter" title="Season: ${archive.season}">
+                                <i class="fas ${config.icon}"></i> ${config.label}
+                            </div>
+                        `);
+                    }
+                });
+                badgeContainer.innerHTML = badges.join('');
+            }
+
+            const historyList = document.getElementById('profile-history-list');
+            if (!user.history || user.history.length === 0) {
+                historyList.innerHTML = '<p class="text-xs text-gray-600 italic">No point transactions found.</p>';
+            } else {
+                historyList.innerHTML = user.history.map(item => `
+                    <div class="bg-[#07080c] border border-gray-800/50 p-4 rounded-xl flex justify-between items-center">
+                        <div>
+                            <div class="text-xs font-bold text-white mb-0.5">${item.reason}</div>
+                            <div class="text-[10px] text-gray-600 uppercase tracking-tighter">${new Date(item.date).toLocaleDateString()} at ${new Date(item.date).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+                        </div>
+                        <div class="text-sm font-black ${item.amount >= 0 ? 'text-green-500' : 'text-red-500'}">
+                            ${item.amount >= 0 ? '+' : ''}${item.amount} <span class="text-[10px] opacity-60">LP</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'border-green-500/50 bg-green-500/10 text-green-400',
+                error: 'border-red-500/50 bg-red-500/10 text-red-400',
+                info: 'border-blue-500/50 bg-blue-500/10 text-blue-400'
+            };
+            
+            toast.className = `toast mb-3 px-6 py-3 rounded-xl border backdrop-blur-md shadow-2xl flex items-center gap-3 text-sm font-bold ${colors[type] || colors.info}`;
+            toast.innerHTML = `
+                <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-info-circle'}"></i>
+                <span>${message}</span>
+            `;
+            
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(20px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function triggerAvatarUpload() {
+            document.getElementById('avatar-upload').click();
+        }
+
+        function handleAvatarUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (file.size > 1024 * 1024) { // 1MB limit for localStorage
+                showToast("Image too large. Please use an image under 1MB.", "error");
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const userIndex = users.findIndex(u => u.email === currentAuthStatus.email);
+                if (userIndex !== -1) {
+                    users[userIndex].avatar = e.target.result;
+                    localStorage.setItem('nlt_users', JSON.stringify(users));
+                    renderProfile();
+                    showToast("Avatar updated successfully!", "success");
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function editUsername() {
+            const newName = prompt("Enter your new display name:", currentAuthStatus.name);
+            if (newName && newName.trim() !== "") {
+                const userIndex = users.findIndex(u => u.email === currentAuthStatus.email);
+                if (userIndex !== -1) {
+                    users[userIndex].name = newName.trim();
+                    currentAuthStatus.name = users[userIndex].name;
+                    localStorage.setItem('nlt_users', JSON.stringify(users));
+                    localStorage.setItem('nlt_auth_status', JSON.stringify(currentAuthStatus));
+                    renderProfile();
+                    updateNavbarState();
+                    showToast("Name updated successfully!", "success");
+                }
+            }
+        }
+
+        function updateUserRole(index, newRole) {
+            users[index].role = newRole;
+            localStorage.setItem('nlt_users', JSON.stringify(users));
+            showToast(`Updated role for ${users[index].name} to ${newRole}`, 'success');
+        }
+
+        function adjustPoints(index, amount) {
+            if(!users[index].history) users[index].history = [];
+            users[index].points = (users[index].points || 0) + amount;
+            if (users[index].points < 0) users[index].points = 0;
+            users[index].history.unshift({
+                date: new Date().toISOString(), amount: amount, reason: 'Admin Adjustment'
+            });
+            localStorage.setItem('nlt_users', JSON.stringify(users));
+            showToast(`${amount >= 0 ? 'Added' : 'Subtracted'} ${Math.abs(amount)} LP for ${users[index].name}`, 'success');
+            renderAdminUserList();
+        }
+
+        // Video Management Logic
+        function postVideo(e) {
+            e.preventDefault();
+            const title = document.getElementById('video-title').value.trim();
+            const url = document.getElementById('video-url').value.trim();
+            const fileInput = document.getElementById('video-file');
+            const desc = document.getElementById('video-desc').value.trim();
+            
+            const saveVideo = (finalUrl, isLocal = false) => {
+                const newVideo = { id: Date.now(), title, url: finalUrl, desc, postedBy: currentAuthStatus.name, isLocal };
+                newVideo.isNew = true;
+                try {
+                    communityVideos.unshift(newVideo);
+                    localStorage.setItem('nlt_videos', JSON.stringify(communityVideos));
+                    e.target.reset();
+                    renderAdminVideoList();
+                    renderVideos();
+                    showToast("Video posted successfully!", "success");
+                    logAdminActivity("Community Videos", "Posted Video", title);
+                    delete newVideo.isNew;
+                } catch (err) {
+                    showToast("Storage Error: Video file is too large for the browser memory.", "error");
+                }
+            };
+
+            if (fileInput.files && fileInput.files[0]) {
+                const file = fileInput.files[0];
+                if (file.size > 10 * 1024 * 1024) { 
+                    showToast("File too large. Maximum 10MB for local uploads.", "error");
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = (evt) => saveVideo(evt.target.result, true);
+                reader.readAsDataURL(file);
+            } else if (url) {
+                saveVideo(url, false);
+            } else {
+                showToast("Please provide a Video URL or select a file.", "error");
+            }
+        }
+
+        function renderVideos() {
+            const container = document.getElementById('videos-grid');
+            if (!container) return;
+            
+            container.innerHTML = communityVideos.map(v => {
+                let mediaHtml = '';
+                if (v.isLocal || (v.url && v.url.startsWith('data:video/'))) {
+                    mediaHtml = `<video class="w-full h-full" controls src="${v.url}"></video>`;
+                } else {
+                    let embedUrl = v.url || '';
+                    if (embedUrl.includes("youtube.com/watch?v=")) {
+                        embedUrl = v.url.replace("watch?v=", "embed/");
+                    } else if (embedUrl.includes("youtu.be/")) {
+                        embedUrl = v.url.replace("youtu.be/", "youtube.com/embed/");
+                    }
+                    mediaHtml = `<iframe class="w-full h-full" src="${embedUrl}" frameborder="0" allowfullscreen></iframe>`;
+                }
+
+                return `
+                    <div class="bg-[#0f111a] border border-gray-800 rounded-2xl overflow-hidden shadow-lg group ${v.isNew ? 'animate-video-slide' : ''}">
+                        <div class="aspect-video bg-black flex items-center justify-center">
+                            ${mediaHtml}
+                        </div>
+                        <div class="p-5">
+                            <h3 class="text-white font-bold text-lg mb-2">${v.title}</h3>
+                            <p class="text-gray-400 text-sm leading-relaxed">${v.desc || 'No description provided.'}</p>
+                            <div class="mt-4 pt-4 border-t border-gray-800 text-[10px] text-gray-500 uppercase tracking-widest font-bold">
+                                Posted by: ${v.postedBy}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            if (communityVideos.length === 0) container.innerHTML = '<p class="col-span-full text-center py-20 text-gray-500 italic">No videos have been uploaded yet.</p>';
+        }
+
+        // Event Broadcast engine functionality
+        function postAdminEvent(event) {
+            event.preventDefault();
+            if(!isAdmin(currentAuthStatus.role)) return;
+
+            const title = document.getElementById('event-title').value.trim();
+            const tag = document.getElementById('event-tag').value;
+            const desc = document.getElementById('event-desc').value.trim();
+            const dateStr = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+            const eventObject = { id: Date.now(), title, tag, desc, timeStamp: `Today at ${dateStr}` };
+            customEventsMemory.unshift(eventObject);
+            localStorage.setItem('nlt_events', JSON.stringify(customEventsMemory));
+            
+            event.target.reset();
+            renderEventsFeed();
+            showToast("Broadcast sent to community feed.", "success");
+            logAdminActivity("Community Feed", "Published Event", title);
+        }
+
+        function removeEvent(id) {
+            if(!confirm("Remove this event broadcast?")) return;
+            customEventsMemory = customEventsMemory.filter(item => item.id !== id);
+            localStorage.setItem('nlt_events', JSON.stringify(customEventsMemory));
+            renderEventsFeed();
+            showToast("Event broadcast removed.", "info");
+        }
+
+        function renderEventsFeed() {
+            const publicFeed = document.getElementById('events-container-list');
+            const adminFeed = document.getElementById('admin-log-feed');
+            if(!publicFeed) return;
+
+            let publicHTML = `
+                <div class="bg-[#0f111a]/80 border border-gray-800 p-6 rounded-2xl">
+                    <span class="text-xs bg-red-600 text-white font-bold px-3 py-1 rounded-full uppercase">Tournament</span>
+                    <h3 class="text-xl font-bold text-white mt-3 mb-2">Tunisian National Scrims V1</h3>
+                    <p class="text-gray-400 text-sm mb-4">The inaugural launch community tournament registration phase is open now.</p>
+                    <div class="text-xs text-gray-500 flex items-center"><i class="far fa-clock mr-2"></i>Automated Default System Post</div>
+                </div>
+            `;
+            let adminHTML = "";
+
+            customEventsMemory.forEach(ev => {
+                publicHTML += `
+                    <div class="bg-[#0f111a]/90 backdrop-blur-sm border border-red-500/20 p-6 rounded-2xl relative glow-effect">
+                        <span class="text-xs bg-red-600 text-white font-bold px-3 py-1 rounded-md uppercase tracking-wider">${ev.tag}</span>
+                        <h3 class="text-xl font-bold text-white mt-3 mb-2">${ev.title}</h3>
+                        <p class="text-gray-400 text-sm mb-4 leading-relaxed">${ev.desc}</p>
+                        <div class="text-xs text-gray-500 flex items-center"><i class="far fa-clock mr-2"></i>Published: ${ev.timeStamp}</div>
+                    </div>
+                `;
+                adminHTML += `
+                    <div class="bg-[#07080c] border border-gray-800 p-4 rounded-xl flex justify-between items-center">
+                        <div>
+                            <span class="text-[10px] font-bold text-red-400 bg-red-500/10 border border-red-500/20 px-2 py-0.5 rounded">${ev.tag}</span>
+                            <h4 class="text-sm font-bold text-white mt-1">${ev.title}</h4>
+                        </div>
+                        <button onclick="removeEvent(${ev.id})" class="text-xs text-gray-500 hover:text-red-400 p-2 transition-colors">
+                            <i class="fas fa-trash-can"></i>
+                        </button>
+                    </div>
+                `;
+            });
+            publicFeed.innerHTML = publicHTML;
+            if(adminFeed) adminFeed.innerHTML = adminHTML || `<p class="text-xs text-gray-600 italic">No custom network events logs generated yet.</p>`;
+        }
+
+        function deleteVideo(id) {
+            if (!confirm("Remove this video from Highlights?")) return;
+            communityVideos = communityVideos.filter(v => v.id !== id);
+            localStorage.setItem('nlt_videos', JSON.stringify(communityVideos));
+            renderAdminVideoList();
+            showToast("Video removed successfully.", "info");
+        }
+
+        function renderAdminVideoList() {
+            const container = document.getElementById('admin-video-list');
+            if (!container) return;
+            container.innerHTML = communityVideos.map(v => `
+                <div class="flex justify-between items-center bg-[#07080c] border border-gray-800 p-3 rounded-xl ${v.isNew ? 'animate-video-slide' : ''}">
+                    <div class="overflow-hidden">
+                        <p class="text-white font-bold text-xs truncate">${v.title}</p>
+                        <p class="text-gray-500 text-[10px] truncate">${v.isLocal ? 'Local File' : v.url}</p>
+                    </div>
+                    <button onclick="deleteVideo(${v.id})" class="text-red-500 hover:text-red-400 p-2 flex-shrink-0"><i class="fas fa-trash"></i></button>
+                </div>
+            `).join('');
+        }
+
+        // Category filter matrix logic handles profiles sorting separation
+        function filterTeam(role) {
+            const cards = document.querySelectorAll('.team-card');
+            const buttons = document.querySelectorAll('.team-tab-btn');
+
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-red-600', 'text-white', 'border-red-500');
+                btn.classList.add('bg-[#0f111a]', 'text-gray-400', 'border-gray-800');
+            });
+
+            const activeBtn = document.getElementById(`btn-${role}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-[#0f111a]', 'text-gray-400', 'border-gray-800');
+                activeBtn.classList.add('bg-red-600', 'text-white', 'border-red-500');
+            }
+
+            cards.forEach(card => {
+                if (card.getAttribute('data-role') === role) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Horizontal scroll for categories
+        function scrollCategories(val) {
+            document.getElementById('category-scroll').scrollBy({ left: val, behavior: 'smooth' });
+        }
+
+        // Horizontal scroll for main navbar
+        function scrollNav(val) {
+            document.getElementById('main-nav-scroll').scrollBy({ left: val, behavior: 'smooth' });
+        }
+
+        // Horizontal scroll for admin tabs
+        function scrollAdminTabs(val) {
+            document.getElementById('admin-tabs-scroll').scrollBy({ left: val, behavior: 'smooth' });
+        }
+
+        // Horizontal scroll for team cards
+        function scrollTeam(val) {
+            document.getElementById('team-grid').scrollBy({ left: val, behavior: 'smooth' });
+        }
+
+        // Horizontal scroll for shop items
+        function scrollShop(val) {
+            document.getElementById('shop-grid').scrollBy({ left: val, behavior: 'smooth' });
+        }
+
+        function handleLogout() {
+            currentAuthStatus = { loggedIn: false, role: null, name: null };
+            localStorage.removeItem('nlt_auth_status');
+            updateNavbarState();
+            navigateTo('home');
+        }
+
+        // Particles Engine
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        const particleCount = 45;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 1.5 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 0.4;
+                this.speedY = (Math.random() - 0.5) * 0.4;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x > canvas.width) this.x = 0;
+                if (this.x < 0) this.x = canvas.width;
+                if (this.y > canvas.height) this.y = 0;
+                if (this.y < 0) this.y = canvas.height;
+            }
+            draw() {
+                ctx.fillStyle = 'rgba(239, 68, 68, 0.25)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < particleCount; i++) { particles.push(new Particle()); }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance < 150) {
+                        ctx.strokeStyle = `rgba(239, 68, 68, ${0.08 * (1 - distance / 150)})`;
+                        ctx.lineWidth = 0.8;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // Listen for chat updates from other tabs
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'nlt_chat') renderChat();
+        });
+    </script>
+</body>
+</html>
